@@ -69,6 +69,7 @@ int main(int arga, char** argb){
     free(nodes[i]);
   }
   for(int i = 0; i < MAXROADS; ++i){
+    free(roads[i]->nodeIds);
     free(roads[i]);
   }
 
