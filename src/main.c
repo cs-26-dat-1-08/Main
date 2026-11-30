@@ -48,15 +48,20 @@ int main(int arga, char** argb){
   static node_t *nodes[MAXNODES];
   static road_t *roads[MAXROADS];
   for(int i = 0; i < MAXNODES; ++i){
-    nodes[i] = calloc(sizeof(node_t), 1);
-    nodes[i]->connects = calloc(sizeof(road_t*), MAX_ROADS_IN_NODE);
+    nodes[i] = calloc(1, sizeof(node_t));
+    nodes[i]->connects = calloc(MAX_ROADS_IN_NODE, sizeof(road_t*)); // Maybe not needed?
   }
   for(int i = 0; i < MAXROADS; ++i){
-    roads[i] = calloc(sizeof(road_t), 1);
+    roads[i] = calloc(1, sizeof(road_t));
   }
 
   /* Setting up the structs, check osmlib.c/h */  
   setup(roads, nodes, argb[1]);
+
+  /* TODO: Run algoritms */
+
+
+  
 
   /* Freeing up the mallocs */
   for(int i = 0; i < MAXNODES; ++i){

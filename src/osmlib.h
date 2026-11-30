@@ -33,16 +33,18 @@ struct protoroad; // Forward declaration
  * typedefs that make it much easier to control the int types.
  */
 typedef uint_fast8_t u8;
+typedef uint_fast32_t u32;
 typedef uint_fast64_t u64;
+typedef int_fast32_t i32;
 typedef int_fast64_t i64;
-typedef i64 nid_t;
+typedef i64 nid_t; // Defines the type for the ids.
 
 /*
  * Struct that has all of the necesaary information about a node.
  */
 typedef struct node {
   nid_t id;
-  struct protoroad **connects; // TOTTORO: Check if it works.
+  struct protoroad **connects; // NOTE: Probably is not populated. TODO: Check if it works.
   u64 amountOfConnects;
   double latitude, longitude;
 } node_t;
@@ -52,11 +54,12 @@ typedef struct node {
  */
 typedef struct road {
   nid_t id;
-  u8 is_salted, djikstra, score;
+  u8 is_salted, dijkstra;
+  i64 score;
   u8 prio;
   u64 nodeAmount;
-  nid_t *nodeIds;
-  double length;
+  nid_t *nodeIds; // NOTE: Ints, so you have to use node_from_id to get the node struct
+  double length; // NOTE: Not populated
 } road_t;
 
 /*
@@ -87,7 +90,7 @@ double node_distance(node_t node1, node_t node2);
  * @param[in] road_t* pointer to the road being evaluated.
  * @return double length of the road.
  */
-double findLength(node_t *nodes[], u64 size, road_t* road);
+double find_length(node_t *nodes[], u64 size, road_t* road);
 
 /*
  * Returns a double-pointer to a node from a id.
