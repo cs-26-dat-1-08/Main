@@ -8,3 +8,6 @@ FetchContent_Declare(geodc
         URL_HASH SHA256=ffe91434410df000a02f7e5f3842b0c84623122123ef055058f62d4ddccbaf68
 )
 FetchContent_MakeAvailable(geodc)
+
+# libgeodc was crying about not having libm
+target_link_libraries(geodc m)

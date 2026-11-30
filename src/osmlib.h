@@ -90,7 +90,7 @@ double node_distance(node_t node1, node_t node2);
  * @param[in] road_t* pointer to the road being evaluated.
  * @return double length of the road.
  */
-double findLength(node_t *nodes[], u64 size, road_t* road);
+double find_length(node_t *nodes[], u64 size, road_t* road);
 
 /*
  * Returns a double-pointer to a node from a id.

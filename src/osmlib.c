@@ -107,23 +107,39 @@ int compareNodes(const void *a, const void *b){
 }
 
 void buildroad(road_t *awesome, xmlNode *node){
+
+  // get and assign road id
   xmlChar *tmp1 = xmlGetProp(node, (const xmlChar*)"id");
   awesome->id = (nid_t)atol((char*)tmp1);
   free(tmp1);
+
   nid_t ids[MAX_NODES_IN_ROAD];
   u64 count = 0;
+
+  // iterate through each child element of road
   for (xmlNode *roadchild = node->children; roadchild; roadchild = roadchild->next){
+    
+    // continue early if child is not a node
     if(strcmp((char*)roadchild->name, "nd") != 0) continue;
+
+    // get and assign node id
     xmlChar *tmp2 = xmlGetProp(roadchild, (const xmlChar*)"ref");
     ids[count] = (nid_t)atol((char*)tmp2);
     free(tmp2);
+    
     ++count;
   }
-  nid_t newNodes[count];
+  
+  // malloc so ids are not lost when out of function scope
+  // TODO: maybe find a different solution? idk
+  nid_t *newNodes = (nid_t*)malloc(sizeof(nid_t)*count);
+  
   for(u64 i = 0; i < count; ++i)
     newNodes[i] = ids[i];
+  
   awesome->nodeAmount = count;
   awesome->nodeIds = newNodes;
+
   return;
 }
 
@@ -156,9 +172,12 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
   fprintf(stdout, "Total nodes: %lu\n", nodeindex);
   fprintf(stdout, "Total roads: %lu\n", roadindex);
 
-  // TOTTORO: Fix dette
+  for (int i = 0; i < roads[0]->nodeAmount; i++) {
+    printf("road %ld node %d: %ld\n",roads[0]->id, i, roads[0]->nodeIds[i]);
+  }
+
   for (u64 i = 0; i < roadindex; ++i){
-    roads[i]->length = findLength(nodes, nodeindex, roads[i]);
+    roads[i]->length = find_length(nodes, nodeindex, roads[i]);
     fprintf(stdout, "%li: %lf\n", roads[i]->id, roads[i]->length);
   }
 
@@ -206,21 +225,16 @@ double node_distance(node_t node1, node_t node2){
   return D;
 }
 
-// TODO: Doesn't seem to work properly.
 node_t **node_from_id(node_t *nodes[], u64 size, nid_t id){
-  // node_t **foundNode = NULL;
-  // for(uint i = 0; i < size; ++i){
-  //   if(nodes[i]->id == id) foundNode = &nodes[i];
-  // }
   
   node_t balls = {.id = id};
   node_t *bp = &balls;
   node_t **foundNode = bsearch(&bp, nodes, size, sizeof(nodes[0]), compareNodes);
-  // if (foundNode == NULL) fprintf(stderr, "Could not find node with ID: %lu\n", id); // Temporary debug information
+  if (foundNode == NULL) fprintf(stderr, "Could not find node with ID: %lu\n", id); // Temporary debug information
   return foundNode;
 }
 
-double findLength(node_t *nodes[], u64 size, road_t* road){
+double find_length(node_t *nodes[], u64 size, road_t* road){
   double distance = 0;
   for(uint i = 1; i < road->nodeAmount; ++i){
     node_t **tmp1 = node_from_id(nodes, size, road->nodeIds[i-1]);
