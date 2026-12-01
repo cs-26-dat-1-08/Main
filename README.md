@@ -7,6 +7,11 @@ cd build
 cmake ..
 make
 ```
+Additionally, there exists also a custom `CMAKE_BUILD_TYPE` called `CUSTOMDEBUG` that have extra compilation flags. Check `/CMakeLists.txt` for the specific flags.
+```
+CMAKE_BUILD_TYPE=CUSTOMDEBUG cmake ..
+make
+```
 
 ## Unit testing
 Build first, then run `ctest`
