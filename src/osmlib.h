@@ -27,7 +27,7 @@
 // Max var 19 i aalborg datasæt.
 #define MAX_ROADS_IN_NODE 32
 
-struct protoroad; // Forward declaration
+struct road; // Forward declaration
 
 /*
  * typedefs that make it much easier to control the int types.
@@ -44,7 +44,7 @@ typedef i64 nid_t; // Defines the type for the ids.
  */
 typedef struct node {
   nid_t id;
-  struct protoroad **connects; // NOTE: Probably is not populated. TODO: Check if it works.
+  struct road **connects; // NOTE: Probably is not populated. TODO: Check if it works.
   u64 amountOfConnects;
   double latitude, longitude;
 } node_t;
