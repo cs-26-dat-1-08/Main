@@ -44,7 +44,7 @@ typedef i64 nid_t; // Defines the type for the ids.
  */
 typedef struct node {
   nid_t id;
-  struct road **connects; // NOTE: Probably is not populated. TODO: Check if it works.
+  struct road **connects;
   u64 amountOfConnects;
   double latitude, longitude;
 } node_t;
@@ -59,7 +59,7 @@ typedef struct road {
   u8 prio;
   u64 nodeAmount;
   nid_t *nodeIds; // NOTE: Ints, so you have to use node_from_id to get the node struct
-  double length; // NOTE: Not populated
+  double length;
 } road_t;
 
 /*
