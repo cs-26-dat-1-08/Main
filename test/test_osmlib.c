@@ -81,10 +81,46 @@ TEST_CASE(test_find_length,
     CHECK_EQ_DOUBLE(2482.9+384.1, testlength3, 0.2);
     CHECK_EQ_DOUBLE(2899.0, testlength4, 0.1);
 )
+
+TEST_CASE(test_opposite_node,
+    node_t node1 = {.id = 1};
+    node_t node2 = {.id = 2};
+    node_t node3 = {.id = 3};
+    node_t node4 = {.id = 4};
+
+    node_t *nodes[] = {&node1,&node2,&node3,&node4};
+
+    nid_t nodeIds1[2] = {1,2};
+    road_t road1 = {.id = 1, .nodeAmount = 2, .nodeIds = nodeIds1};
+
+    nid_t nodeIds2[2] = {2,4};
+    road_t road2 = {.id = 2, .nodeAmount = 2, .nodeIds = nodeIds2};
+
+    nid_t nodeIds3[3] = {1,2,4};
+    road_t road3 = {.id = 3, .nodeAmount = 3, .nodeIds = nodeIds3};
+
+    nid_t nodeIds4[4] = {1,2,3,4};
+    road_t road4 = {.id = 4, .nodeAmount = 4, .nodeIds = nodeIds4};
+
+    node_t **testnode1 = opposite_node(nodes, 4, node1, road1);
+    node_t **testnode2 = opposite_node(nodes, 4, node2, road2);
+    node_t **testnode3 = opposite_node(nodes, 4, node4, road3);
+    node_t **testnode4 = opposite_node(nodes, 4, node1, road4);
+    // NULL, since node2 is not at the end of road4
+    node_t **testnull = opposite_node(nodes, 4, node2, road4);
+
+    CHECK((*testnode1)->id == 2, "opposite_node regular failed");
+    CHECK((*testnode2)->id == 4, "opposite_node regular failed");
+    CHECK((*testnode3)->id == 1, "opposite_node regular failed");
+    CHECK((*testnode4)->id == 4, "opposite_node regular failed");
+    CHECK(testnull == NULL, "node_from_id null failed");
+)
+
     
 /* Registrér hver test case i MAIN_RUN_TESTS */
 MAIN_RUN_TESTS(
     test_node_from_id,
     test_node_distance,
     test_find_length,
+    test_opposite_node,
 )
