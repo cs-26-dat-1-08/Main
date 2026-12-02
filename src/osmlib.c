@@ -105,6 +105,13 @@ int compareNodes(const void *a, const void *b){
   if(tmp1 < tmp2) return -1;
   return 0;
 }
+int compareRoads(const void *a, const void *b){
+  nid_t tmp1 = (*(const road_t**)a)->id;
+  nid_t tmp2 = (*(const road_t**)b)->id;
+  if(tmp1 > tmp2) return 1;
+  if(tmp1 < tmp2) return -1;
+  return 0;
+}
 
 void buildroad(road_t *awesome, xmlNode *node){
 
@@ -168,6 +175,7 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
 
   // Datasættet burde være sorteret, da det er sorteret efter ID når man downloader det, men for at være sikker, så kører vi lige qsort.
   qsort(nodes, nodeindex, sizeof(nodes[0]), compareNodes);  
+  qsort(roads, roadindex, sizeof(nodes[0]), compareRoads);
   
   fprintf(stdout, "Total nodes: %lu\n", nodeindex);
   fprintf(stdout, "Total roads: %lu\n", roadindex);

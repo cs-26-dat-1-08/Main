@@ -3,7 +3,11 @@
 
 TEST_CASE(test_is_subset_roads,
     /* Arrange */
-    road_t road1, road2, road3, road4, road5;
+    road_t road1 = {.id = 1};
+    road_t road2 = {.id = 2};
+    road_t road3 = {.id = 3};
+    road_t road4 = {.id = 4};
+    road_t road5 = {.id = 5};
     road_t *roads12[] = {&road1, &road2};
     road_t *roads23[] = {&road2, &road3};
     road_t *roads45[] = {&road4, &road5};

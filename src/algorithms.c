@@ -22,23 +22,18 @@
 */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include "algorithms.h"
 
 int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
-  int i,j;
   // iterate through each road in subset_roads
-  for (i = 0; i < subset_size; i++) {
-    // iterate through each road in roads
-    for (j = 0; j < size; j++) {
-      // break early if subset_road is found in roads,
-      // so the next subset_road is checked
-      if (subset_roads[i] == roads[j])
-        break;
-    }
-    // if road from subset_roads is not found, it is not a subset
-    if (j == size)
-      return 0;
+  for (int i = 0; i < subset_size; ++i) {
+    // Try to binary search for the ID in the subset_road in the roads.
+    road_t **hi = bsearch(&subset_roads[i], roads, size, sizeof(roads[0]), compareRoads);
+    // If it could not find one, it is not a subset.
+    if(hi == NULL) return 0;
   }
+  // As it is not not a subset it must be a subset.
   return 1;
 }
 
