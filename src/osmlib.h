@@ -114,7 +114,7 @@ node_t **node_from_id(node_t *nodes[], u64 size, nid_t id);
 int compareRoads(const void *a, const void *b);
 
 /*
- * bsearch and qsort comparison functions for road IDs.
+ * bsearch and qsort comparison functions for node IDs.
  * When used in qsort, makes a list sorted from least to largest.
  *
  * @param[in] **node_t a
