@@ -169,46 +169,33 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
   // Datasættet burde være sorteret, da det er sorteret efter ID når man downloader det, men for at være sikker, så kører vi lige qsort.
   qsort(nodes, nodeindex, sizeof(nodes[0]), compareNodes);  
   
-  fprintf(stdout, "Total nodes: %lu\n", nodeindex);
-  fprintf(stdout, "Total roads: %lu\n", roadindex);
-
-  for (int i = 0; i < roads[0]->nodeAmount; i++) {
-    printf("road %ld node %d: %ld\n",roads[0]->id, i, roads[0]->nodeIds[i]);
-  }
-
   for (u64 i = 0; i < roadindex; ++i){
     roads[i]->length = find_length(nodes, nodeindex, roads[i]);
-    fprintf(stdout, "%li: %lf\n", roads[i]->id, roads[i]->length);
+    node_t **fn, *foundNode;
+    for (u64 j = 0; j < roads[i]->nodeAmount; ++j){
+      fn = node_from_id(nodes, nodeindex, roads[i]->nodeIds[j]);
+      if(fn == NULL) continue;
+      foundNode = *fn;
+      foundNode->connects[foundNode->amountOfConnects] = roads[i];
+      ++foundNode->amountOfConnects;
+    }
   }
 
-  // TODO: Lav amountOfConnects og Connects på alle nodes. Malfungerende eksempel er nedenfor
-// void awesome(protoroad_t *road, node_t *nodes[], u64 nodeindex){
-//   node_t **fn, *foundNode;
-//   // findLength(nodes, nodeindex, roads[i]);
-//   for (u64 j = 0; j < road->nodeAmount; ++j){
-//     fn = node_from_id(nodes, nodeindex, road->nodeIds[j]);
-//     if(fn == NULL) continue;
-//     foundNode = *fn;
-//     if(fn == NULL) continue;
-//     foundNode->connects[foundNode->amountOfConnects] = road;
-//     ++foundNode->amountOfConnects;
-//     fn = NULL;
-//   }
-// }
-
-  // TODO: Filtrer yderligere nodes ud. Malfungerende eksempel er nedenfor.
-  // uint count = 0;
-  // for (uint i = 0; i < nodeindex; ++i)
-  //   if(nodes[i]->amountOfConnects > 1) ++count;
-  // node_t* newNodes[count];
-  // for (uint i = 0, j = 0; i < nodeindex; ++i){
-  //   if(nodes[i]->amountOfConnects > 1){
-  //     newNodes[j] = nodes[i];
-  //     ++j;
-  //   }
-  // }
+  // Filtrerer yderligere nodes ud baseret på om de har en connection til en eller flere roads.
+  uint count = 0;
+  for (uint i = 0; i < nodeindex; ++i)
+    if(nodes[i]->amountOfConnects > 1) ++count;
+  node_t* newNodes[count];
+  for (uint i = 0, j = 0; i < nodeindex; ++i){
+    if(nodes[i]->amountOfConnects > 1){
+      newNodes[j] = nodes[i];
+      ++j;
+    }
+  }
   
-  // fprintf(stdout, "Total nodes: %u (Filtered)\n", count);
+  fprintf(stdout, "Total nodes: %lu\n", nodeindex);
+  fprintf(stdout, "Total nodes: %u (Filtered)\n", count);
+  fprintf(stdout, "Total roads: %lu\n", roadindex);
 
   xmlFreeDoc(document);
   xmlCleanupParser();
@@ -230,7 +217,7 @@ node_t **node_from_id(node_t *nodes[], u64 size, nid_t id){
   node_t balls = {.id = id};
   node_t *bp = &balls;
   node_t **foundNode = bsearch(&bp, nodes, size, sizeof(nodes[0]), compareNodes);
-  if (foundNode == NULL) fprintf(stderr, "Could not find node with ID: %lu\n", id); // Temporary debug information
+  if (foundNode == NULL) fprintf(stderr, "Could not find node with ID: %lu\n", id); // Debug, should never occur unless a incomplete road is loaded in.
   return foundNode;
 }
 
