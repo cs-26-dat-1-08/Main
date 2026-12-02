@@ -102,3 +102,23 @@ double find_length(node_t *nodes[], u64 size, road_t* road);
  * @return node_t** pointer to pointer of the found node.
  */
 node_t **node_from_id(node_t *nodes[], u64 size, nid_t id);
+
+/*
+ * bsearch and qsort comparison functions for road IDs.
+ * When used in qsort, makes a list sorted from least to largest.
+ *
+ * @param[in] **road_t a
+ * @param[in] **road_t b
+ * @return int -1 if aid < bid, 0 if aid == bid, 1 if aid > bid
+ */
+int compareRoads(const void *a, const void *b);
+
+/*
+ * bsearch and qsort comparison functions for node IDs.
+ * When used in qsort, makes a list sorted from least to largest.
+ *
+ * @param[in] **node_t a
+ * @param[in] **node_t b
+ * @return int -1 if aid < bid, 0 if aid == bid, 1 if aid > bid
+ */
+int compareNodes(const void *a, const void *b);

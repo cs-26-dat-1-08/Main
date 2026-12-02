@@ -21,4 +21,32 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+#include <stdio.h>
+#include <stdlib.h>
 #include "algorithms.h"
+
+int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
+  // iterate through each road in subset_roads
+  for (int i = 0; i < subset_size; ++i) {
+    // Try to binary search for the ID in the subset_road in the roads.
+    road_t **hi = bsearch(&subset_roads[i], roads, size, sizeof(roads[0]), compareRoads);
+    // If it could not find one, it is not a subset.
+    if(hi == NULL) return 0;
+  }
+  // As it is not not a subset it must be a subset.
+  return 1;
+}
+
+node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road) {
+  nid_t start_node_id = road.nodeIds[0];
+  nid_t end_node_id = road.nodeIds[road.nodeAmount-1];
+
+  if (current_node.id == start_node_id) 
+    return node_from_id(nodes, size, end_node_id);
+  if (current_node.id == end_node_id)
+    return node_from_id(nodes, size, start_node_id);
+  
+  fprintf(stderr, "Could not find opposite node of node with ID %lu on road with ID %lu\n", current_node.id, road.id);
+  return NULL;
+}
+

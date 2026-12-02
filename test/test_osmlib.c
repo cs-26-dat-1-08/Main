@@ -81,6 +81,7 @@ TEST_CASE(test_find_length,
     CHECK_EQ_DOUBLE(2482.9+384.1, testlength3, 0.2);
     CHECK_EQ_DOUBLE(2899.0, testlength4, 0.1);
 )
+
     
 /* Registrér hver test case i MAIN_RUN_TESTS */
 MAIN_RUN_TESTS(
