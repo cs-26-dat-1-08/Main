@@ -245,16 +245,3 @@ double find_length(node_t *nodes[], u64 size, road_t* road){
   return distance;
 }
 
-node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road) {
-  nid_t start_node_id = road.nodeIds[0];
-  nid_t end_node_id = road.nodeIds[road.nodeAmount-1];
-
-  if (current_node.id == start_node_id) 
-    return node_from_id(nodes, size, end_node_id);
-  if (current_node.id == end_node_id)
-    return node_from_id(nodes, size, start_node_id);
-  
-  fprintf(stderr, "Could not find opposite node of node with ID %lu on road with ID %lu\n", current_node.id, road.id);
-  return NULL;
-}
-

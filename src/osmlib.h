@@ -102,15 +102,3 @@ double find_length(node_t *nodes[], u64 size, road_t* road);
  * @return node_t** pointer to pointer of the found node.
  */
 node_t **node_from_id(node_t *nodes[], u64 size, nid_t id);
-
-/*
- * Returns a double-pointer to the node at the other end of the road.
- * current_node has to be one of the ending nodes of the road.
- *
- * @param[in] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
- * @param[in] u64 size of the node_t-array.
- * @param[in] road_t road connected to current_node.
- * @param[in] node_t node at one end of the road.
- * @return node_t** double-pointer to node opposite (other end) of the road.
- */
-node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road);

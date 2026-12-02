@@ -21,6 +21,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+#include <stdio.h>
 #include "algorithms.h"
 
 int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
@@ -39,5 +40,18 @@ int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u6
       return 0;
   }
   return 1;
+}
+
+node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road) {
+  nid_t start_node_id = road.nodeIds[0];
+  nid_t end_node_id = road.nodeIds[road.nodeAmount-1];
+
+  if (current_node.id == start_node_id) 
+    return node_from_id(nodes, size, end_node_id);
+  if (current_node.id == end_node_id)
+    return node_from_id(nodes, size, start_node_id);
+  
+  fprintf(stderr, "Could not find opposite node of node with ID %lu on road with ID %lu\n", current_node.id, road.id);
+  return NULL;
 }
 
