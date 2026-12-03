@@ -47,3 +47,59 @@ int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u6
  * @return node_t** double-pointer to node opposite (other end) of the road.
  */
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road);
+
+/*
+ * Appends roads with the given priority to prio_roads array.
+ * 
+ * @param[in] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[in] u64 size of the road_t-array.
+ * @param[in,out] *road_t[] road_t array of pre-malloc'ed pointers to prioritized roads.
+ * @param[in,out] u64 size of prioritized roads.
+ * @param[in] u8 road priority to add to prioritized roads.
+ */
+void add_priority_roads(road_t *roads[], u64 roads_size, road_t *prio_roads[], u64 *prio_roads_size, u8 priority);
+
+/*
+ * Add dijkstra value to roads used in dijkstra route.
+ *
+ * @param[in] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[in] u64 size of the node_t-array.
+ * @param[in,out] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[in] u64 size of the road_t-array.
+ * @param[in] node_t starting node for dijkstra.
+ * @param[in] node_t ending node for dijkstra.
+ */
+void add_dijkstra(node_t *nodes[], u64 nodes_size, road_t **roads, u64 roads_size, node_t start_node, node_t end_node);
+
+/*
+ * Returns a pointer-array of roads in the order of a salting route
+ * covering all roads that have the given priorities.
+ *
+ * @param[in] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[in] u64 size of the node_t-array.
+ * @param[in] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[in] u64 size of the road_t-array.
+ * @param[in] u8[] u8-array of road priorities to salt.
+ * @param[in] u8 size of the u8-array.
+ * @param[in] node_t node with salt depot.
+ * @param[in] double max salt capacity of salting vehicle.
+ * @return *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ */
+road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priorities[], u8 priorities_size, node_t *depot_node, double max_salt);
+
+/*
+ * Returns a pointer-array of roads in the order of the optimal route
+ * from the start node to the end node.
+ *
+ * @param[in] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[in] u64 size of the node_t-array.
+ * @param[in] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[in] u64 size of the road_t-array.
+ * @param[in] node_t starting node for dijkstra.
+ * @param[in] node_t ending node for dijkstra.
+ * @param[out] *u64 size of the dijkstra road array.
+ * @return *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ */
+road_t **dijkstra(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, node_t start_node, node_t end_node, u64 *dijkstra_size);
+
+
