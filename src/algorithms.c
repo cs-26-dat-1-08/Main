@@ -137,3 +137,7 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
   
   return explored_roads;
 }
+
+road_t **dijkstra(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, node_t start_node, node_t end_node, u64 *dijkstra_size) {
+  return NULL;
+}

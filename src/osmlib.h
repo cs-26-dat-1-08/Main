@@ -104,6 +104,17 @@ double find_length(node_t *nodes[], u64 size, road_t* road);
 node_t **node_from_id(node_t *nodes[], u64 size, nid_t id);
 
 /*
+ * Returns a double-pointer to a road from a id.
+ * Returns a NULL pointer if the road cannot be found.
+ *
+ * @param[in] *road_t[] road_t-array of pre-malloc'ed pointers to the domain of roads.
+ * @param[in] u64 size of the road_t-array.
+ * @param[in] nid_t id of the road to be found.
+ * @return road_t** pointer to pointer of the found road.
+ */
+road_t **road_from_id(road_t *roads[], u64 size, nid_t id);
+
+/*
  * bsearch and qsort comparison functions for road IDs.
  * When used in qsort, makes a list sorted from least to largest.
  *

@@ -36,6 +36,41 @@ TEST_CASE(test_node_from_id,
     CHECK(testnull == NULL, "node_from_id null failed");
 )
 
+TEST_CASE(test_road_from_id,
+    /* Arrange */
+    road_t road1 = {.id = 67};
+    road_t road2 = {.id = 68};
+    road_t road3 = {.id = 69};
+    road_t road4 = {.id = 70};
+    road_t road5 = {.id = 71};
+    road_t road6 = {.id = 12631};
+    road_t *roads[6];
+    roads[0] = &road1;
+    roads[1] = &road2;
+    roads[2] = &road3;
+    roads[3] = &road4;
+    roads[4] = &road5;
+    roads[5] = &road6;
+
+    /* Act */
+    road_t **test1 = road_from_id(roads, 6, 67);
+    road_t **test2 = road_from_id(roads, 6, 68);
+    road_t **test3 = road_from_id(roads, 6, 69);
+    road_t **test4 = road_from_id(roads, 6, 70);
+    road_t **test5 = road_from_id(roads, 6, 71);
+    road_t **test6 = road_from_id(roads, 6, 12631);
+    road_t **testnull = road_from_id(roads, 6, 5);
+
+    /* Assert */
+    CHECK((*test1)->id == 67, "road_from_id regular failed");
+    CHECK((*test2)->id == 68, "road_from_id regular failed");
+    CHECK((*test3)->id == 69, "road_from_id regular failed");
+    CHECK((*test4)->id == 70, "road_from_id regular failed");
+    CHECK((*test5)->id == 71, "road_from_id regular failed");
+    CHECK((*test6)->id == 12631, "road_from_id regular failed");
+    CHECK(testnull == NULL, "road_from_id null failed");
+)
+
 TEST_CASE(test_node_distance,
     node_t node1 = {.latitude = 57.0308277, .longitude = 9.9555626};
     node_t node2 = {.latitude = 57.0452820, .longitude = 9.9244230};
@@ -86,6 +121,7 @@ TEST_CASE(test_find_length,
 /* Registrér hver test case i MAIN_RUN_TESTS */
 MAIN_RUN_TESTS(
     test_node_from_id,
+    test_road_from_id,
     test_node_distance,
     test_find_length,
 )

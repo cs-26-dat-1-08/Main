@@ -229,6 +229,15 @@ node_t **node_from_id(node_t *nodes[], u64 size, nid_t id){
   return foundNode;
 }
 
+road_t **road_from_id(road_t *roads[], u64 size, nid_t id){
+  
+  road_t balls = {.id = id};
+  road_t *bp = &balls;
+  road_t **foundroad = bsearch(&bp, roads, size, sizeof(roads[0]), compareRoads);
+  if (foundroad == NULL) fprintf(stderr, "Could not find road with ID: %lu\n", id); // Debug, should never occur unless a incomplete road is loaded in.
+  return foundroad;
+}
+
 double find_length(node_t *nodes[], u64 size, road_t* road){
   double distance = 0;
   for(uint i = 1; i < road->nodeAmount; ++i){
