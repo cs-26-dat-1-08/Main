@@ -122,3 +122,12 @@ int compareRoads(const void *a, const void *b);
  * @return int -1 if aid < bid, 0 if aid == bid, 1 if aid > bid
  */
 int compareNodes(const void *a, const void *b);
+
+/*
+ * Calculates the total length of a array of road-pointers.
+ *
+ * @param[in] road_t** *roads[] the array of road-pointers to be evaluated.
+ * @param[in] u64 size the length of the array.
+ * @return double length of all the roads combined.
+ */
+double total_length(road_t *roads[], u64 size);

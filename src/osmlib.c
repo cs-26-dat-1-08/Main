@@ -240,3 +240,10 @@ double find_length(node_t *nodes[], u64 size, road_t* road){
   return distance;
 }
 
+double total_length(road_t *roads[], u64 size){
+  double length = 0;
+  for(u64 i = 0; i < size; ++i){
+    length += roads[i]->length;
+  }
+  return length;
+}
