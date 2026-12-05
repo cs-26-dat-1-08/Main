@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "algorithms.h"
+#define NOT_REACHED 1000000000 // best_cost start value: 1 billion meters = 1 million km. No real route in Aalborg Øst is that long, so any real route is cheaper.
 
 int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
   // iterate through each road in subset_roads
@@ -50,3 +51,65 @@ node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t ro
   return NULL;
 }
 
+
+
+// Ulusoy Split: cut the tour into trips with the fewest total meters.
+long split(const struct tour_edge tour[], int num_roads, long salt_capacity,
+           const long depot_to_start[], const long end_to_depot[], const long gap_to_next[],
+           int trip_start[]) {
+  // best_cost[k] = cheapest total cost for the first k roads.
+  long *best_cost = malloc((num_roads + 1) * sizeof(long));
+  if (best_cost == NULL) return -1;
+
+  // Start: 0 roads cost 0, the rest are not reached.
+  best_cost[0] = 0; // Initialize to 0: no roads salted, so 0 meters so far.
+  trip_start[0] = -1; // -1 = no trip. 0 can't be used, since it is road r0.
+  for (int k = 1; k <= num_roads; k++) {
+    best_cost[k] = NOT_REACHED;
+    trip_start[k] = -1;
+  }
+
+  // Choose the first road of a trip.
+  for (int first = 0; first < num_roads; first++) {
+    if (best_cost[first] == NOT_REACHED) continue;
+
+    long salt_used = 0;
+    long trip_meters = 0;
+
+    // Extend the trip one road at a time.
+    for (int last = first; last < num_roads; last++) {
+      // Stop if the truck runs out of salt.
+      salt_used += tour[last].salt;
+      if (salt_used > salt_capacity) break;
+
+      // Add road meters, plus the gap before it.
+      if (last == first) {
+        trip_meters = tour[last].length;
+      } else {
+        trip_meters += gap_to_next[last - 1] + tour[last].length;
+      }
+
+      // Trip cost = out + salting + home.
+      long trip_cost = depot_to_start[first] + trip_meters + end_to_depot[last];
+
+      // If cheaper, save it.
+      if (best_cost[first] + trip_cost < best_cost[last + 1]) {
+        best_cost[last + 1] = best_cost[first] + trip_cost;
+        trip_start[last + 1] = first;
+      }
+    }
+  }
+
+  // Return the total, or -1 if impossible.
+  long total = best_cost[num_roads];
+  free(best_cost);
+  if (total == NOT_REACHED) return -1;
+  return total;
+}
+
+
+
+
+// TODO: print each trip. Not finished yet.
+void print_trips(const struct tour_edge tour[], const int trip_start[], int num_roads) {
+}

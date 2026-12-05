@@ -71,8 +71,30 @@ TEST_CASE(test_opposite_node,
     CHECK(testnull == NULL, "node_from_id null failed");
 )
 
+TEST_CASE(test_split,
+    /* Arrange */
+    // Depot at vertex 0, then 4 roads in a row: 0-1-2-3-4.
+
+    struct tour_edge tour[] = {{0,1,2,2}, {1,2,2,2}, {2,3,1,1}, {3,4,3,3}};
+    long depot_to_start[] = {0, 2, 4, 5};
+    long end_to_depot[] = {2, 4, 5, 2};
+    long gap_to_next[] = {0, 0, 0};
+    int trip_start[5];
+
+    /* Act */
+    long cost_normal = split(tour, 4, 5,   depot_to_start, end_to_depot, gap_to_next, trip_start);
+    long cost_one_trip = split(tour, 4, 100, depot_to_start, end_to_depot, gap_to_next, trip_start);
+    long cost_impossible = split(tour, 4, 1,   depot_to_start, end_to_depot, gap_to_next, trip_start);
+
+    /* Assert */
+    CHECK_EQ_INT(18, cost_normal);
+    CHECK_EQ_INT(10, cost_one_trip);
+    CHECK_EQ_INT(-1, cost_impossible);
+)
+
 /* Registrér hver test case i MAIN_RUN_TESTS */
 MAIN_RUN_TESTS(
     test_is_subset_roads,
     test_opposite_node,
+    test_split
 )

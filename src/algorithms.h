@@ -47,3 +47,38 @@ int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u6
  * @return node_t** double-pointer to node opposite (other end) of the road.
  */
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road);
+
+
+/* Ulusoy Split (Anas) */
+
+// One required road. The tour is a list of these, in salting order.
+struct tour_edge {
+    nid_t start;   // vertex where salting starts
+    nid_t end;     // vertex where salting ends
+    long length;   // meters
+    long salt;     // salt used
+};
+
+/*
+ * Ulusoy Split cuts the tour into trips with the fewest total meters.
+ * The truck refills at the depot between trips. The road order never changes.
+ *
+ * @param[in]  tour            required roads, in salting order
+ * @param[in]  num_roads       number of roads in tour
+ * @param[in]  salt_capacity   max salt per trip
+ * @param[in]  depot_to_start  [i] = meters depot -> start of road i
+ * @param[in]  end_to_depot    [i] = meters end of road i -> depot
+ * @param[in]  gap_to_next     [i] = meters end of road i -> start of road i+1 (num_roads - 1 values)
+ * @param[out] trip_start      [k] = first road of the last trip when k roads are done (num_roads + 1 places)
+ * @return total meters, or -1 if no plan is possible
+ */
+long split(const struct tour_edge tour[], int num_roads, long salt_capacity,
+           const long depot_to_start[], const long end_to_depot[], const long gap_to_next[],
+           int trip_start[]);
+
+/*
+ * @param[in]  tour        required roads, in salting order
+ * @param[in]  trip_start  filled in by split()
+ * @param[in]  num_roads   number of roads in tour
+ */
+void print_trips(const struct tour_edge tour[], const int trip_start[], int num_roads);
