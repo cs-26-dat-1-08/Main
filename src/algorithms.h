@@ -76,6 +76,11 @@ long split(const struct tour_edge tour[], int num_roads, long salt_capacity,
            const long depot_to_start[], const long end_to_depot[], const long gap_to_next[],
            int trip_start[]);
 
+
+//TODO:  fill splits 3 distance (depot_to_start, end_to_depot, gap_to_next) lists with Dijkstra paths (meters).
+int fill_distances(const struct tour_edge tour[], int num_roads, nid_t depot,
+                   long depot_to_start[], long end_to_depot[], long gap_to_next[]);
+
 /*
  * @param[in]  tour        required roads, in salting order
  * @param[in]  trip_start  filled in by split()

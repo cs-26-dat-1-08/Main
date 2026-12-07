@@ -109,7 +109,35 @@ long split(const struct tour_edge tour[], int num_roads, long salt_capacity,
 
 
 
-
-// TODO: print each trip. Not finished yet.
+// Print each trip, in driving order.
 void print_trips(const struct tour_edge tour[], const int trip_start[], int num_roads) {
+  // No plan, checkpoint was never reached
+  if (num_roads > 0 && trip_start[num_roads] == -1) {
+    printf("No plan possible\n");
+    return;
+  }
+
+  // Reads backwords, collect where each trip ends.
+  int *trip_end = malloc((num_roads + 1) * sizeof(int));
+  if (trip_end == NULL) return;
+  int num_trips = 0;
+  int k = num_roads;
+  while (k > 0) {
+    trip_end[num_trips] = k;
+    num_trips++;
+    k = trip_start[k]; //hop to the checkpoint where this trip started
+  }
+
+  // Print forwards, the first trip was found last.
+  int first = 0;
+  for (int t = num_trips - 1; t >= 0; t--) {
+    printf("Trip %d:", num_trips - t);
+    for (int r = first; r < trip_end[t]; r++) {
+      // long long since osm node id can be above 2 billion.
+      printf(" r%d (%lld-%lld)", r, (long long)tour[r].start, (long long)tour[r].end);
+    }
+    printf("\n");
+    first = trip_end[t];
+  }
+  free(trip_end);
 }
