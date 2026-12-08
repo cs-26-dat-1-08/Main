@@ -172,7 +172,6 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
   qsort(roads, roadindex, sizeof(nodes[0]), compareRoads);
   
   for (u64 i = 0; i < roadindex; ++i){
-    roads[i]->length = find_length(nodes, nodeindex, roads[i]);
     node_t **fn, *foundNode;
     for (u64 j = 0; j < roads[i]->nodeAmount; ++j){
       fn = node_from_id(nodes, nodeindex, roads[i]->nodeIds[j]);
@@ -195,10 +194,15 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
     }
   }
   
+  // split roads at every intersection
+  split_roads(nodes, nodeindex, roads, &roadindex);
+
+  // find and add length to each road
+  for (u64 i = 0; i < roadindex; ++i)
+    roads[i]->length = find_length(nodes, nodeindex, roads[i]);
+
   fprintf(stdout, "Total nodes: %lu\n", nodeindex);
   fprintf(stdout, "Total nodes: %u (Filtered)\n", count);
-  fprintf(stdout, "Total roads: %lu\n", roadindex);
-  split_roads(nodes, nodeindex, roads, &roadindex);
   fprintf(stdout, "Total roads: %lu (split)\n", roadindex);
 
   xmlFreeDoc(document);
