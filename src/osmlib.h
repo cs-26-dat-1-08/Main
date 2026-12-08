@@ -131,3 +131,5 @@ int compareNodes(const void *a, const void *b);
  * @return double length of all the roads combined.
  */
 double total_length(road_t *roads[], u64 size);
+
+void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_size);

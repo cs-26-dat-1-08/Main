@@ -26,7 +26,7 @@
 #include <stdlib.h>
 
 #define MAXNODES 2000000 /* In dataset: 1609300 */
-#define MAXROADS 40000 /* In dataset: 32608 (With some filtering) */
+#define MAXROADS 200000 /* In dataset: 32608 (With some filtering) */
 
 int main(int arga, char** argb){
   /*
