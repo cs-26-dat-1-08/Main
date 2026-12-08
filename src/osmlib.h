@@ -26,8 +26,8 @@
 
 // Max var 19 i aalborg datasæt.
 #define MAX_ROADS_IN_NODE 32
-// There are a maximum of 2000 nodes per road by the current standards. There can also be a larger amount of tags (also nodes in the data), but 1000 works so i think 2000 is VERY future-proof
-#define MAX_NODES_IN_ROAD 2000
+// Max var 232 i aalborg datasæt.
+#define MAX_NODES_IN_ROAD 256
 
 struct road; // Forward declaration
 
