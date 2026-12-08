@@ -30,8 +30,6 @@
 
 #include "osmlib.h"
 
-// There are a maximum of 2000 nodes per road by the current standards. There can also be a larger amount of tags (also nodes in the data), but 1000 works so i think 2000 is VERY future-proof
-#define MAX_NODES_IN_ROAD 2000
 #define CONST_A 6378137.0f
 #define CONST_F 1/298.257223563f
 
@@ -137,15 +135,11 @@ void buildroad(road_t *awesome, xmlNode *node){
     ++count;
   }
   
-  // malloc so ids are not lost when out of function scope
-  // TODO: maybe find a different solution? idk
-  nid_t *newNodes = (nid_t*)malloc(sizeof(nid_t)*count);
   
   for(u64 i = 0; i < count; ++i)
-    newNodes[i] = ids[i];
+    awesome->nodeIds[i] = ids[i];
   
   awesome->nodeAmount = count;
-  awesome->nodeIds = newNodes;
 
   return;
 }
@@ -267,16 +261,10 @@ void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_si
       // create new road
       u64 new_index = *roads_size;
       nid_t new_id = roads[*roads_size-1]->id + 1;
-      nid_t *new_node_ids = (nid_t*)malloc(2*sizeof(nid_t)); // we have to malloc here, as ALL nodeIds are free'd later
-      if (new_node_ids == NULL) {
-        fprintf(stderr, "Out of memory\n");
-        exit(EXIT_FAILURE);
-      }
       roads[new_index]->id = new_id;
       roads[new_index]->nodeAmount = 2;
-      new_node_ids[0] = start_node->id;
-      new_node_ids[1] = end_node->id;
-      roads[new_index]->nodeIds = new_node_ids;
+      roads[new_index]->nodeIds[0] = start_node->id;
+      roads[new_index]->nodeIds[1] = end_node->id;
       (*roads_size)++;
       
       u64 old_index;
