@@ -269,6 +269,7 @@ void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_si
       roads[new_index]->nodeAmount = 2;
       roads[new_index]->nodeIds[0] = start_node->id;
       roads[new_index]->nodeIds[1] = end_node->id;
+      roads[new_index]->prio = roads[i]->prio;
       (*roads_size)++;
       
       u64 old_index;

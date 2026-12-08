@@ -103,16 +103,16 @@ TEST_CASE(test_split_roads,
     u64 nodes_size = 7;
 
     nid_t nodeIds1[4] = {1,2,3,4};
-    road_t road1 = {.id = 1, .nodeAmount = 4, .nodeIds = nodeIds1};
+    road_t road1 = {.id = 1, .nodeAmount = 4, .nodeIds = nodeIds1, .prio=1};
 
     nid_t nodeIds2[3] = {2,5,3};
-    road_t road2 = {.id = 2, .nodeAmount = 3, .nodeIds = nodeIds2};
+    road_t road2 = {.id = 2, .nodeAmount = 3, .nodeIds = nodeIds2, .prio=2};
 
     nid_t nodeIds3[3] = {6,3,7};
-    road_t road3 = {.id = 3, .nodeAmount = 3, .nodeIds = nodeIds3};
+    road_t road3 = {.id = 3, .nodeAmount = 3, .nodeIds = nodeIds3, .prio=3};
 
     nid_t nodeIds4[2] = {7,5};
-    road_t road4 = {.id = 4, .nodeAmount = 2, .nodeIds = nodeIds4};
+    road_t road4 = {.id = 4, .nodeAmount = 2, .nodeIds = nodeIds4, .prio=4};
 
     static road_t *roads[MAXROADS];
     for(int i = 0; i < MAXROADS; ++i){
@@ -167,18 +167,21 @@ TEST_CASE(test_split_roads,
     CHECK_EQ_INT(2, (int)roads[0]->nodeAmount);
     CHECK_EQ_INT(1, (int)roads[0]->nodeIds[0]);
     CHECK_EQ_INT(2, (int)roads[0]->nodeIds[1]);
+    CHECK_EQ_INT(1, (int)roads[0]->prio);
     CHECK_EQ_DOUBLE(2482.9, roads[0]->length, 0.1);
 
     // road1 part 2
     CHECK_EQ_INT(2, (int)roads[4]->nodeAmount);
     CHECK_EQ_INT(3, (int)roads[4]->nodeIds[0]);
     CHECK_EQ_INT(4, (int)roads[4]->nodeIds[1]);
+    CHECK_EQ_INT(1, (int)roads[4]->prio);
     CHECK_EQ_DOUBLE(73.0, roads[4]->length, 0.1);
 
     // road1 part 3
     CHECK_EQ_INT(2, (int)roads[5]->nodeAmount);
     CHECK_EQ_INT(2, (int)roads[5]->nodeIds[0]);
     CHECK_EQ_INT(3, (int)roads[5]->nodeIds[1]);
+    CHECK_EQ_INT(1, (int)roads[5]->prio);
     CHECK_EQ_DOUBLE(343.0, roads[5]->length, 0.1);
 
     // check if length of all parts is equal to old road length
@@ -187,15 +190,18 @@ TEST_CASE(test_split_roads,
     CHECK_EQ_INT(2, (int)roads[6]->nodeAmount);
     CHECK_EQ_INT(5, (int)roads[6]->nodeIds[0]);
     CHECK_EQ_INT(3, (int)roads[6]->nodeIds[1]);
+    CHECK_EQ_INT(2, (int)roads[6]->prio);
     
     CHECK_EQ_INT(2, (int)roads[7]->nodeAmount);
     CHECK_EQ_INT(3, (int)roads[7]->nodeIds[0]);
     CHECK_EQ_INT(7, (int)roads[7]->nodeIds[1]);
+    CHECK_EQ_INT(3, (int)roads[7]->prio);
 
     // should be empty
     CHECK_EQ_INT(0, (int)roads[8]->nodeAmount);
     CHECK_EQ_INT(0, (int)roads[8]->nodeIds[0]);
     CHECK_EQ_INT(0, (int)roads[8]->nodeIds[1]);
+    CHECK_EQ_INT(0, (int)roads[8]->prio);
 
     // TODO: fix memory leak
     // idk might not be important for a test
