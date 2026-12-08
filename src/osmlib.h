@@ -134,4 +134,14 @@ int compareNodes(const void *a, const void *b);
  */
 double total_length(road_t *roads[], u64 size);
 
+/*
+ * Split roads by each intersection.
+ * This makes each road only have 2 nodes (start and end).
+ * New roads are added with the highest current id + 1.
+ *
+ * @param[in,out] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[in] u64 size of the node_t-array.
+ * @param[in,out] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[in,out] u64 size of the road_t-array.
+ */
 void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_size);
