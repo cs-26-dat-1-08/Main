@@ -86,13 +86,13 @@ TEST_CASE(test_find_length,
 )
 
 TEST_CASE(test_split_roads,
-    node_t node1 = {.id = 1};
-    node_t node2 = {.id = 2};
-    node_t node3 = {.id = 3};
-    node_t node4 = {.id = 4};
-    node_t node5 = {.id = 5};
-    node_t node6 = {.id = 6};
-    node_t node7 = {.id = 7};
+    node_t node1 = {.id = 1, .latitude = 57.0308277, .longitude = 9.9555626};
+    node_t node2 = {.id = 2, .latitude = 57.0452820, .longitude = 9.9244230};
+    node_t node3 = {.id = 3, .latitude = 57.0480507, .longitude = 9.9219458};
+    node_t node4 = {.id = 4, .latitude = 57.0480895, .longitude = 9.9207442};
+    node_t node5 = {.id = 5, .latitude = 57.0232820, .longitude = 9.9124230};
+    node_t node6 = {.id = 6, .latitude = 57.0380507, .longitude = 9.9439458};
+    node_t node7 = {.id = 7, .latitude = 57.0400895, .longitude = 9.9497442};
 
     // static node_t *nodes[MAXNODES];
     // for(int i = 0; i < MAXNODES; ++i){
@@ -153,9 +153,49 @@ TEST_CASE(test_split_roads,
     node7.connects = node7_connects;
     node7.amountOfConnects = 2;
 
+    double road1_old_length = find_length(nodes, nodes_size, roads[0]);
+
     split_roads(nodes, nodes_size, roads, &roads_size);
 
+    for (u64 i = 0; i < roads_size; i++) {
+        roads[i]->length = find_length(nodes, nodes_size, roads[i]);
+    }
+
     CHECK_EQ_INT(8, (int)roads_size);
+
+    // road1 part 1
+    CHECK_EQ_INT(2, (int)roads[0]->nodeAmount);
+    CHECK_EQ_INT(1, (int)roads[0]->nodeIds[0]);
+    CHECK_EQ_INT(2, (int)roads[0]->nodeIds[1]);
+    CHECK_EQ_DOUBLE(2482.9, roads[0]->length, 0.1);
+
+    // road1 part 2
+    CHECK_EQ_INT(2, (int)roads[4]->nodeAmount);
+    CHECK_EQ_INT(3, (int)roads[4]->nodeIds[0]);
+    CHECK_EQ_INT(4, (int)roads[4]->nodeIds[1]);
+    CHECK_EQ_DOUBLE(73.0, roads[4]->length, 0.1);
+
+    // road1 part 3
+    CHECK_EQ_INT(2, (int)roads[5]->nodeAmount);
+    CHECK_EQ_INT(2, (int)roads[5]->nodeIds[0]);
+    CHECK_EQ_INT(3, (int)roads[5]->nodeIds[1]);
+    CHECK_EQ_DOUBLE(343.0, roads[5]->length, 0.1);
+
+    // check if length of all parts is equal to old road length
+    CHECK_EQ_DOUBLE(road1_old_length, (roads[0]->length + roads[4]->length + roads[5]->length), 0.1);
+    
+    CHECK_EQ_INT(2, (int)roads[6]->nodeAmount);
+    CHECK_EQ_INT(5, (int)roads[6]->nodeIds[0]);
+    CHECK_EQ_INT(3, (int)roads[6]->nodeIds[1]);
+    
+    CHECK_EQ_INT(2, (int)roads[7]->nodeAmount);
+    CHECK_EQ_INT(3, (int)roads[7]->nodeIds[0]);
+    CHECK_EQ_INT(7, (int)roads[7]->nodeIds[1]);
+
+    // should be empty
+    CHECK_EQ_INT(0, (int)roads[8]->nodeAmount);
+    CHECK_EQ_INT(0, (int)roads[8]->nodeIds[0]);
+    CHECK_EQ_INT(0, (int)roads[8]->nodeIds[1]);
 
     // TODO: fix memory leak
     // idk might not be important for a test
