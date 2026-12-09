@@ -29,6 +29,7 @@ find_package(LibXml2 REQUIRED)
 include_directories({LIBXML2_INCLUDE_DIR})
 include(cmake/mtest.cmake)
 include(cmake/geographiclib-c.cmake)
+include(cmake/raylib.cmake)
 
 add_subdirectory(src)
 enable_testing()
