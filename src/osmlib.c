@@ -182,6 +182,13 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
     }
   }
 
+  // split roads at every intersection
+  split_roads(nodes, nodeindex, roads, &roadindex);
+
+  // find and add length to each road
+  for (u64 i = 0; i < roadindex; ++i)
+    roads[i]->length = find_length(nodes, nodeindex, roads[i]);
+
   // Filtrerer yderligere nodes ud baseret på om de har en connection til en eller flere roads.
   uint count = 0;
   for (uint i = 0; i < nodeindex; ++i)
@@ -194,12 +201,6 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
     }
   }
   
-  // split roads at every intersection
-  split_roads(nodes, nodeindex, roads, &roadindex);
-
-  // find and add length to each road
-  for (u64 i = 0; i < roadindex; ++i)
-    roads[i]->length = find_length(nodes, nodeindex, roads[i]);
 
   fprintf(stdout, "Total nodes: %lu\n", nodeindex);
   fprintf(stdout, "Total nodes: %u (Filtered)\n", count);
