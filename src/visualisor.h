@@ -11,4 +11,11 @@
 #define NODE_COLOR GOLD
 #define EDGE_COLOR BLUE
 
-void visualisenodes(node_t *nodes[], u64 size);
+/*
+ * Visualises nodes in a given array using raylib.
+ * Runs in a loop until disturbed by user input.
+ *
+ * @param[in] node_t** nodes array of pointers to nodes.
+ * @param[in] u64 size size of nodes-array
+ */
+void visualisenodes(node_t **nodes, u64 size);

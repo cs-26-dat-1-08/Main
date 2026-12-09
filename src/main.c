@@ -62,6 +62,7 @@ int main(int arga, char** argb){
 
 
 
+  /* Visualises the nodes */
   visualisenodes(nodes, MAXNODES);
 
   
