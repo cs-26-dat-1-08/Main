@@ -26,7 +26,7 @@
 #include <stdlib.h>
 
 #define MAXNODES 2000000 /* In dataset: 1609300 */
-#define MAXROADS 40000 /* In dataset: 32608 (With some filtering) */
+#define MAXROADS 200000 /* In dataset: 32832 (With some filtering), becomes 159638 (after split) */
 
 int main(int arga, char** argb){
   /*
@@ -53,6 +53,7 @@ int main(int arga, char** argb){
   }
   for(int i = 0; i < MAXROADS; ++i){
     roads[i] = calloc(1, sizeof(road_t));
+    roads[i]->nodeIds = calloc(MAX_NODES_IN_ROAD, sizeof(nid_t));
   }
 
   /* Setting up the structs, check osmlib.c/h */  

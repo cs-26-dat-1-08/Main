@@ -30,8 +30,6 @@
 
 #include "osmlib.h"
 
-// There are a maximum of 2000 nodes per road by the current standards. There can also be a larger amount of tags (also nodes in the data), but 1000 works so i think 2000 is VERY future-proof
-#define MAX_NODES_IN_ROAD 2000
 #define CONST_A 6378137.0f
 #define CONST_F 1/298.257223563f
 
@@ -137,15 +135,11 @@ void buildroad(road_t *awesome, xmlNode *node){
     ++count;
   }
   
-  // malloc so ids are not lost when out of function scope
-  // TODO: maybe find a different solution? idk
-  nid_t *newNodes = (nid_t*)malloc(sizeof(nid_t)*count);
   
   for(u64 i = 0; i < count; ++i)
-    newNodes[i] = ids[i];
+    awesome->nodeIds[i] = ids[i];
   
   awesome->nodeAmount = count;
-  awesome->nodeIds = newNodes;
 
   return;
 }
@@ -178,7 +172,6 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
   qsort(roads, roadindex, sizeof(nodes[0]), compareRoads);
   
   for (u64 i = 0; i < roadindex; ++i){
-    roads[i]->length = find_length(nodes, nodeindex, roads[i]);
     node_t **fn, *foundNode;
     for (u64 j = 0; j < roads[i]->nodeAmount; ++j){
       fn = node_from_id(nodes, nodeindex, roads[i]->nodeIds[j]);
@@ -201,9 +194,16 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
     }
   }
   
+  // split roads at every intersection
+  split_roads(nodes, nodeindex, roads, &roadindex);
+
+  // find and add length to each road
+  for (u64 i = 0; i < roadindex; ++i)
+    roads[i]->length = find_length(nodes, nodeindex, roads[i]);
+
   fprintf(stdout, "Total nodes: %lu\n", nodeindex);
   fprintf(stdout, "Total nodes: %u (Filtered)\n", count);
-  fprintf(stdout, "Total roads: %lu\n", roadindex);
+  fprintf(stdout, "Total roads: %lu (split)\n", roadindex);
 
   xmlFreeDoc(document);
   xmlCleanupParser();
@@ -246,4 +246,52 @@ double total_length(road_t *roads[], u64 size){
     length += roads[i]->length;
   }
   return length;
+}
+
+void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_size) {
+  for (u64 i = 0; i < *roads_size; i++) {
+
+    // create a new road from each consecutive node pair
+    for (u64 j = roads[i]->nodeAmount-1; j > 0; j--) {
+      
+      // break if road already only has 2 or less nodes, no need to split
+      if (roads[i]->nodeAmount <= 2)
+        break;
+
+      // assign start and end nodes for new road segment
+      node_t *start_node = *node_from_id(nodes, nodes_size, roads[i]->nodeIds[j-1]);
+      node_t *end_node = *node_from_id(nodes, nodes_size, roads[i]->nodeIds[j]);
+
+      // create new road
+      u64 new_index = *roads_size;
+      nid_t new_id = roads[*roads_size-1]->id + 1;
+      roads[new_index]->id = new_id;
+      roads[new_index]->nodeAmount = 2;
+      roads[new_index]->nodeIds[0] = start_node->id;
+      roads[new_index]->nodeIds[1] = end_node->id;
+      roads[new_index]->prio = roads[i]->prio;
+      (*roads_size)++;
+      
+      u64 old_index;
+
+      // remove end_node id from old road
+      old_index = 0;
+      while (end_node->id != roads[i]->nodeIds[old_index]) old_index++;
+      // shift all elements to the right one position left
+      for (int k = old_index; k < roads[i]->nodeAmount-1; k++) {
+        roads[i]->nodeIds[k] = roads[i]->nodeIds[k+1];
+      }
+      roads[i]->nodeAmount--;
+
+      // remove connection to old road from end_node
+      old_index = 0;
+      // find index of old road
+      while (end_node->connects[old_index]->id != roads[i]->id) old_index++;
+      // shift all elements to the right one position left
+      for (int k = old_index; k < end_node->amountOfConnects-1; k++) {
+        end_node->connects[k] = end_node->connects[k+1];
+      }
+      end_node->amountOfConnects--;
+    }
+  } 
 }
