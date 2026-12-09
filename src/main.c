@@ -21,7 +21,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-#include "algorithms.h"
+#include "visualisor.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -60,6 +60,9 @@ int main(int arga, char** argb){
 
   /* TODO: Run algoritms */
 
+
+
+  visualisenodes(nodes, MAXNODES);
 
   
 
