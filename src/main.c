@@ -47,13 +47,28 @@ int main(int arga, char** argb){
    */
   static node_t *nodes[MAXNODES];
   static road_t *roads[MAXROADS];
+
   for(int i = 0; i < MAXNODES; ++i){
     nodes[i] = calloc(1, sizeof(node_t));
-    nodes[i]->connects = calloc(MAX_ROADS_IN_NODE, sizeof(road_t*)); // Maybe not needed?
+    if (nodes[i] == NULL) {
+      fprintf(stderr, "Out of memory: node %d\n", i);
+      return 1;
+    }
+    nodes[i]->connects = calloc(MAX_ROADS_IN_NODE, sizeof(road_t*));
+    if (nodes[i]->connects == NULL) {
+      fprintf(stderr, "Out of memory: connects %d\n", i);
+      return 1;
+    }
   }
   for(int i = 0; i < MAXROADS; ++i){
     roads[i] = calloc(1, sizeof(road_t));
+    if (roads[i] == NULL) {
+      fprintf(stderr, "Out of memory: road %d\n", i); return 1;
+    }
     roads[i]->nodeIds = calloc(MAX_NODES_IN_ROAD, sizeof(nid_t));
+    if (roads[i]->nodeIds == NULL) {
+      fprintf(stderr, "Out of memory: nodeIds %d\n", i); return 1;
+    }
   }
 
   /* Setting up the structs, check osmlib.c/h */  
@@ -77,6 +92,5 @@ int main(int arga, char** argb){
     free(roads[i]->nodeIds);
     free(roads[i]);
   }
-
   return 0;
 }

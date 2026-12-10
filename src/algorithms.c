@@ -50,3 +50,66 @@ node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t ro
   return NULL;
 }
 
+
+
+/**
+
+
+ * Compare two greedy algorithms on the same map, for each salt capacity Q.
+ * Both: salt only class 1 roads that fit the salt left, drive home by
+ * Dijkstra to refill when nothing fits, and when everything is salted.
+ *
+ * Heuristic: Dijkstra finds the nearest fitting road by driving distance.
+ * Naive:     salts a touching road if one fits otherwise drives one road at a
+ *            time towards the nearest fitting road by air distance (coordinates)
+ *            and use Dijkstra once if it drives in a loop.
+
+ SETUP
+//mark class 1 roads that are unreachable or longer than Q as skipped
+current := depot
+salt := Q
+trips := 1
+
+HEURISTIC USES DIJKSTRA
+while unsalted class 1 roads remain:
+ t := Dijkstra(current): nearest node touching a road that fits
+ if no t:
+  drive home by Dijkstra
+  current := depot
+  salt := Q
+  trips := trips + 1
+ else:
+  drive to t
+  salt that road
+  current := other end of that road
+  drive home by Dijkstra
+
+NAIVE (BASIC GREEDY)
+while unsalted class 1 roads remain:
+ if a road that fits touches current:
+  salt it
+  current := other end of that road
+  target := none
+ else:
+  if target = none:
+   target := start of the fitting road closest to current by air
+  if target = none:
+   drive home by Dijkstra
+   current := depot
+   salt := Q
+   trips := trips + 1
+ else if steps > number of nodes:        // going in circles
+   drive to target by Dijkstra
+   current := target
+   stuck := stuck + 1
+ else:
+  r := road at current whose far end is closest to target by air
+  (no U-turn unless dead end)
+  drive r
+  current := far end of r
+  drive home by Dijkstra
+**/
+
+
+// Evaluate algorithms and print the results
+//void evaluate(nodes, nodes_size, roads, roads_size, depot, salt_capacities);
