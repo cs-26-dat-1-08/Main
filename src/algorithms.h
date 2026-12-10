@@ -20,7 +20,7 @@
     You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-
+#pragma once
 #include "osmlib.h"
 
 /*
@@ -47,3 +47,7 @@ int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u6
  * @return node_t** double-pointer to node opposite (other end) of the road.
  */
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road);
+
+
+node_t **dijkstra(node_t *nodes[], u64 nodes_size,
+                  node_t *start_node, node_t *end_node, u64 *path_size);
