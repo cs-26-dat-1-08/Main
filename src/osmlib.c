@@ -182,12 +182,23 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
     }
   }
 
+  printf("BEFORE split\n");
+  for (u64 i = 0; i < nodeindex; i++)
+    printf("node %lld: %llu roads\n", (long long)nodes[i]->id, (unsigned long long)nodes[i]->amountOfConnects);
   // split roads at every intersection
   split_roads(nodes, nodeindex, roads, &roadindex);
-
+  printf("After split\n");
+  for (u64 i = 0; i < nodeindex; i++)
+    printf("node %lld: %llu roads\n", (long long)nodes[i]->id,
+           (unsigned long long)nodes[i]->amountOfConnects);
   // find and add length to each road
-  for (u64 i = 0; i < roadindex; ++i)
+  for (u64 i = 0; i < roadindex; ++i) {
+
     roads[i]->length = find_length(nodes, nodeindex, roads[i]);
+    printf("road %lld: %lld-%lld  %.1f m\n", (long long)roads[i]->id,
+       (long long)roads[i]->nodeIds[0], (long long)roads[i]->nodeIds[1],
+       roads[i]->length);
+  }
 
   // Filtrerer yderligere nodes ud baseret på om de har en connection til en eller flere roads.
   uint count = 0;
@@ -254,7 +265,7 @@ void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_si
 
     // create a new road from each consecutive node pair
     for (u64 j = roads[i]->nodeAmount-1; j > 0; j--) {
-      
+
       // break if road already only has 2 or less nodes, no need to split
       if (roads[i]->nodeAmount <= 2)
         break;
@@ -272,7 +283,7 @@ void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_si
       roads[new_index]->nodeIds[1] = end_node->id;
       roads[new_index]->prio = roads[i]->prio;
       (*roads_size)++;
-      
+
       u64 old_index;
 
       // remove end_node id from old road
@@ -293,6 +304,10 @@ void split_roads(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 *roads_si
         end_node->connects[k] = end_node->connects[k+1];
       }
       end_node->amountOfConnects--;
+
+      // add the new road to both of its nodes, was missing, so connects broke
+      end_node->connects[end_node->amountOfConnects++] = roads[new_index];
+      start_node->connects[start_node->amountOfConnects++] = roads[new_index];
     }
-  } 
+  }
 }
