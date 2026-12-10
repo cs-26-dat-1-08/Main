@@ -125,31 +125,31 @@ TEST_CASE(test_split_roads,
     roads[3] = &road4;
     u64 roads_size = 4;
 
-    road_t *node1_connects[] = {&road1};
+    road_t *node1_connects[MAX_ROADS_IN_NODE] = {&road1};
     node1.connects = node1_connects;
     node1.amountOfConnects = 1;
 
-    road_t *node2_connects[] = {&road1,&road2};
+    road_t *node2_connects[MAX_ROADS_IN_NODE] = {&road1,&road2};
     node2.connects = node2_connects;
     node2.amountOfConnects = 2;
 
-    road_t *node3_connects[] = {&road1,&road2,&road3};
+    road_t *node3_connects[MAX_ROADS_IN_NODE] = {&road1,&road2,&road3};
     node3.connects = node3_connects;
     node3.amountOfConnects = 3;
 
-    road_t *node4_connects[] = {&road1};
+    road_t *node4_connects[MAX_ROADS_IN_NODE] = {&road1};
     node4.connects = node4_connects;
     node4.amountOfConnects = 1;
 
-    road_t *node5_connects[] = {&road2,&road4};
+    road_t *node5_connects[MAX_ROADS_IN_NODE] = {&road2,&road4};
     node5.connects = node5_connects;
     node5.amountOfConnects = 2;
 
-    road_t *node6_connects[] = {&road3};
+    road_t *node6_connects[MAX_ROADS_IN_NODE] = {&road3};
     node6.connects = node6_connects;
     node6.amountOfConnects = 1;
 
-    road_t *node7_connects[] = {&road3,&road4};
+    road_t *node7_connects[MAX_ROADS_IN_NODE] = {&road3,&road4};
     node7.connects = node7_connects;
     node7.amountOfConnects = 2;
 
@@ -202,7 +202,22 @@ TEST_CASE(test_split_roads,
     CHECK_EQ_INT(0, (int)roads[8]->nodeIds[0]);
     CHECK_EQ_INT(0, (int)roads[8]->nodeIds[1]);
     CHECK_EQ_INT(0, (int)roads[8]->prio);
+    
+    // check if node connects are updated
+    CHECK_EQ_INT(1, (int)node1.amountOfConnects);
+    CHECK_EQ_INT(3, (int)node2.amountOfConnects);
+    CHECK_EQ_INT(5, (int)node3.amountOfConnects);
+    CHECK_EQ_INT(1, (int)node4.amountOfConnects);
+    CHECK_EQ_INT(3, (int)node5.amountOfConnects);
+    CHECK_EQ_INT(1, (int)node6.amountOfConnects);
+    CHECK_EQ_INT(2, (int)node7.amountOfConnects);
 
+    CHECK_EQ_INT(3, (int)node3.connects[0]->id);
+    CHECK_EQ_INT(5, (int)node3.connects[1]->id);
+    CHECK_EQ_INT(6, (int)node3.connects[2]->id);
+    CHECK_EQ_INT(7, (int)node3.connects[3]->id);
+    CHECK_EQ_INT(8, (int)node3.connects[4]->id);
+    
     // TODO: fix memory leak
     // idk might not be important for a test
 
