@@ -76,23 +76,6 @@ int main(int arga, char** argb){
   setup(roads, nodes, argb[1]);
 
   /* TODO: Run algoritms */
-  u64 nodes_count = 0;
-  while (nodes_count < MAXNODES && nodes[nodes_count]->id != 0) nodes_count++;
-  u64 roads_count = 0;
-  while (roads_count < MAXROADS && roads[roads_count]->id != 0) roads_count++;
-
-  node_t **path = NULL;
-  u64 path_size = 0;
-
-  node_t **s = node_from_id(nodes, nodes_count, roads[0]->nodeIds[0]);
-  node_t **e = node_from_id(nodes, nodes_count, roads[roads_count / 2]->nodeIds[0]);
-
-  if (s != NULL && e != NULL) {
-    path = dijkstra(nodes, nodes_count, *s, *e, &path_size);
-    if (path == NULL) printf("Ingen vej fundet\n");
-    else printf("Vej med %lu noder\n", (unsigned long)path_size);
-  }
-  free(path);
 
 
   /* Visualises the nodes */
