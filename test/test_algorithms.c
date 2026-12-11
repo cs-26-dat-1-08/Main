@@ -76,70 +76,70 @@ TEST_CASE(test_opposite_node,
 )
 
 TEST_CASE(test_dijkstra,
-  static node_t *nodes[MAXNODES];
-  static road_t *roads[MAXROADS];
-  for(int i = 0; i < MAXNODES; ++i){
-    nodes[i] = calloc(1, sizeof(node_t));
-    if (nodes[i] == NULL) {
-      fprintf(stderr, "Out of memory: node %d\n", i);
-      return 1;
+    static node_t *nodes[MAXNODES];
+    static road_t *roads[MAXROADS];
+    for(int i = 0; i < MAXNODES; ++i){
+        nodes[i] = calloc(1, sizeof(node_t));
+        if (nodes[i] == NULL) {
+            fprintf(stderr, "Out of memory: node %d\n", i);
+            return 1;
+        }
+        nodes[i]->connects = calloc(MAX_ROADS_IN_NODE, sizeof(road_t*));
+        if (nodes[i]->connects == NULL) {
+            fprintf(stderr, "Out of memory: connects %d\n", i);
+            return 1;
+        }
     }
-    nodes[i]->connects = calloc(MAX_ROADS_IN_NODE, sizeof(road_t*));
-    if (nodes[i]->connects == NULL) {
-      fprintf(stderr, "Out of memory: connects %d\n", i);
-      return 1;
+    for(int i = 0; i < MAXROADS; ++i){
+        roads[i] = calloc(1, sizeof(road_t));
+        if (roads[i] == NULL) {
+            fprintf(stderr, "Out of memory: road %d\n", i); return 1;
+        }
+        roads[i]->nodeIds = calloc(MAX_NODES_IN_ROAD, sizeof(nid_t));
+        if (roads[i]->nodeIds == NULL) {
+            fprintf(stderr, "Out of memory: nodeIds %d\n", i); return 1;
+        }
     }
-  }
-  for(int i = 0; i < MAXROADS; ++i){
-    roads[i] = calloc(1, sizeof(road_t));
-    if (roads[i] == NULL) {
-      fprintf(stderr, "Out of memory: road %d\n", i); return 1;
+
+    char filename[] = "../../tiny.osm";
+    setup(roads, nodes, filename);
+    u64 nodes_count = 0;
+    while (nodes_count < MAXNODES && nodes[nodes_count]->id != 0) nodes_count++;
+    u64 roads_count = 0;
+    while (roads_count < MAXROADS && roads[roads_count]->id != 0) roads_count++;
+
+    node_t **path = NULL;
+    u64 path_size = 0;
+
+    node_t **s = node_from_id(nodes, nodes_count, 5);
+    node_t **e = node_from_id(nodes, nodes_count, 8);
+
+    path = dijkstra(nodes, nodes_count, *s, *e, &path_size);
+
+    // fprintf(stderr,"Dijkstra path:\n");
+    // for (u64 i = 0; i < path_size; i++) {
+    //     fprintf(stderr,"index: %lu, node id: %lu", i, path[i]->id);
+    //     for (u64 j = 0; j < path[i]->amountOfConnects; j++) {
+    //         fprintf(stderr,", connect %lu: %lu", j, path[i]->connects[j]->id);
+    //     }
+    //     fprintf(stderr,"\n");
+    // }
+
+    CHECK_EQ_INT(5, (int)path[0]->id);
+    CHECK_EQ_INT(3, (int)path[1]->id);
+    CHECK_EQ_INT(4, (int)path[2]->id);
+    CHECK_EQ_INT(8, (int)path[3]->id);
+
+    free(path);
+
+    for(int i = 0; i < MAXNODES; ++i){
+        free(nodes[i]->connects);
+        free(nodes[i]);
     }
-    roads[i]->nodeIds = calloc(MAX_NODES_IN_ROAD, sizeof(nid_t));
-    if (roads[i]->nodeIds == NULL) {
-      fprintf(stderr, "Out of memory: nodeIds %d\n", i); return 1;
-    }
-  }
-
-  char filename[] = "../../tiny.osm";
-  setup(roads, nodes, filename);
-  u64 nodes_count = 0;
-  while (nodes_count < MAXNODES && nodes[nodes_count]->id != 0) nodes_count++;
-  u64 roads_count = 0;
-  while (roads_count < MAXROADS && roads[roads_count]->id != 0) roads_count++;
-
-  node_t **path = NULL;
-  u64 path_size = 0;
-
-  node_t **s = node_from_id(nodes, nodes_count, 5);
-  node_t **e = node_from_id(nodes, nodes_count, 8);
-
-  path = dijkstra(nodes, nodes_count, *s, *e, &path_size);
-
-  // fprintf(stderr,"Dijkstra path:\n");
-  // for (u64 i = 0; i < path_size; i++) {
-  //   fprintf(stderr,"index: %lu, node id: %lu", i, path[i]->id);
-  //   for (u64 j = 0; j < path[i]->amountOfConnects; j++) {
-  //     fprintf(stderr,", connect %lu: %lu", j, path[i]->connects[j]->id);
-  //   }
-  //   fprintf(stderr,"\n");
-  // }
-
-  CHECK_EQ_INT(5, (int)path[0]->id);
-  CHECK_EQ_INT(3, (int)path[1]->id);
-  CHECK_EQ_INT(4, (int)path[2]->id);
-  CHECK_EQ_INT(8, (int)path[3]->id);
-
-  free(path);
-  
-  for(int i = 0; i < MAXNODES; ++i){
-    free(nodes[i]->connects);
-    free(nodes[i]);
-  }
-  for(int i = 0; i < MAXROADS; ++i){
-    free(roads[i]->nodeIds);
-    free(roads[i]);
-  }
+    for(int i = 0; i < MAXROADS; ++i){
+        free(roads[i]->nodeIds);
+        free(roads[i]);
+}
 )
 
 /* Registrér hver test case i MAIN_RUN_TESTS */
