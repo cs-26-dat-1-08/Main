@@ -49,5 +49,4 @@ int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u6
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road);
 
 
-node_t **dijkstra(node_t *nodes[], u64 nodes_size,
-                  node_t *start_node, node_t *end_node, u64 *path_size);
+node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size);
