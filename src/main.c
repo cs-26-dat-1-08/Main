@@ -24,6 +24,7 @@
 #include "visualisor.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "algorithms.h"
 
 #define MAXNODES 2000000 /* In dataset: 1609300 */
 #define MAXROADS 200000 /* In dataset: 32832 (With some filtering), becomes 159638 (after split) */
@@ -75,7 +76,6 @@ int main(int arga, char** argb){
   setup(roads, nodes, argb[1]);
 
   /* TODO: Run algoritms */
-
 
 
   /* Visualises the nodes */

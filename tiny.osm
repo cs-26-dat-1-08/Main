@@ -1,27 +1,74 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <osm version="0.6">
+  <!--
+          6-~-8
+          |  /
+      1-2-3-4
+        |/|
+        5-7
+
+    way 1: 1,2,3,4
+    way 2: 2,5,3
+    way 3: 6,3,7
+    way 4: 5,7
+    way 5: 6,8,4
+    way 6: 1,5,7 (pedestrian, so should be dropped)
+
+    after split:
+    road 1: 1,2
+    road 2: 2,5
+    road 3: 6,3
+    road 4: 5,7
+    road 5: 6,8
+    road 6: 3,4
+    road 7: 2,3
+    road 8: 5,3
+    road 9: 3,7
+    road 10: 8,4
+  -->
+  
   <node id="1" lat="57.0400" lon="9.9500"/>
-  <node id="2" lat="57.0410" lon="9.9520"/>
-  <node id="3" lat="57.0420" lon="9.9540"/>
-  <node id="4" lat="57.0430" lon="9.9560"/>
-  <node id="5" lat="57.0400" lon="9.9540"/>
-  <node id="6" lat="57.0440" lon="9.9500"/>
-  <way id="100">
-    <nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/>
+  <node id="2" lat="57.0400" lon="9.9550"/>
+  <node id="3" lat="57.0400" lon="9.9600"/>
+  <node id="4" lat="57.0400" lon="9.9650"/>
+  <node id="5" lat="57.0350" lon="9.9550"/>
+  <node id="6" lat="57.0450" lon="9.9600"/>
+  <node id="7" lat="57.0350" lon="9.9600"/>
+  <node id="8" lat="57.0450" lon="9.9700"/>
+  <way id="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <nd ref="3"/>
+    <nd ref="4"/>
     <tag k="highway" v="primary"/>
   </way>
-  <way id="200">
-    <nd ref="2"/><nd ref="5"/>
+  <way id="2">
+    <nd ref="2"/>
+    <nd ref="5"/>
+    <nd ref="3"/>
     <tag k="highway" v="residential"/>
   </way>
-  <way id="300">
-    <nd ref="3"/><nd ref="6"/>
+  <way id="3">
+    <nd ref="6"/>
+    <nd ref="3"/>
+    <nd ref="7"/>
+    <tag k="highway" v="secondary"/>
+  </way>
+  <way id="4">
+    <nd ref="5"/>
+    <nd ref="7"/>
+    <tag k="highway" v="primary"/>
+  </way>
+  <way id="5">
+    <nd ref="6"/>
+    <nd ref="8"/>
+    <nd ref="4"/>
+    <tag k="highway" v="primary"/>
+  </way>
+  <way id="6">
+    <nd ref="1"/>
+    <nd ref="5"/>
+    <nd ref="7"/>
     <tag k="highway" v="footway"/>
   </way>
-    <node id="7" lat="57.0440" lon="9.9580"/>
-    <node id="8" lat="57.0450" lon="9.9600"/>
-    <way id="400">
-      <nd ref="4"/><nd ref="7"/><nd ref="8"/>
-      <tag k="highway" v="primary"/>
-    </way>
 </osm>

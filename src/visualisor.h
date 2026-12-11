@@ -1,3 +1,4 @@
+#pragma once
 #include "algorithms.h"
 
 // Window settings
