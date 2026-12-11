@@ -67,11 +67,13 @@ typedef struct road {
 /*
  * Sets up the struct pointer arrays roads and nodes
  *
- * @param[out] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
  * @param[out] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[out] u64 size of the node_t-array.
+ * @param[out] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[out] u64 size of the road_t-array.
  * @param[in] *char char-array (String) to a .osm file that is read from.
  */
-void setup(road_t *roads[], node_t *nodes[], char *filename);
+void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, char *filename);
 
 /*
  * Finds the distance between two nodes

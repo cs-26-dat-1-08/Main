@@ -101,12 +101,11 @@ TEST_CASE(test_dijkstra,
         }
     }
 
-    char filename[] = "../../tiny.osm";
-    setup(roads, nodes, filename);
     u64 nodes_count = 0;
-    while (nodes_count < MAXNODES && nodes[nodes_count]->id != 0) nodes_count++;
     u64 roads_count = 0;
-    while (roads_count < MAXROADS && roads[roads_count]->id != 0) roads_count++;
+    
+    char filename[] = "../../tiny.osm";
+    setup(nodes, &nodes_count, roads, &roads_count, filename);
 
     node_t **path = NULL;
     u64 path_size = 0;

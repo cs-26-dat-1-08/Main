@@ -49,6 +49,9 @@ int main(int arga, char** argb){
   static node_t *nodes[MAXNODES];
   static road_t *roads[MAXROADS];
 
+  u64 nodes_size;
+  u64 roads_size;
+
   for(int i = 0; i < MAXNODES; ++i){
     nodes[i] = calloc(1, sizeof(node_t));
     if (nodes[i] == NULL) {
@@ -73,10 +76,10 @@ int main(int arga, char** argb){
   }
 
   /* Setting up the structs, check osmlib.c/h */  
-  setup(roads, nodes, argb[1]);
+  setup(nodes, &nodes_size, roads, &roads_size, argb[1]);
 
   /* TODO: Run algoritms */
-
+  road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, nodes[0], 1000.0);
 
   /* Visualises the nodes */
   visualisenodes(nodes, MAXNODES);
@@ -92,5 +95,8 @@ int main(int arga, char** argb){
     free(roads[i]->nodeIds);
     free(roads[i]);
   }
+
+  free(route);
+  
   return 0;
 }

@@ -27,6 +27,8 @@
 #include <stdbool.h>
 #include "algorithms.h"
 
+#define MINIMUM_SALT 100.0
+
 int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
   // iterate through each road in subset_roads
   for (int i = 0; i < subset_size; ++i) {
@@ -53,6 +55,112 @@ node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t ro
 }
 
 
+void add_priority_roads(road_t *roads[], u64 roads_size, road_t *prio_roads[], u64 *prio_roads_size, u8 priority) {
+  for (int i = 0; i < roads_size; i++) {
+    if (roads[i]->prio == priority) {
+      prio_roads[*prio_roads_size] = roads[i];
+      (*prio_roads_size)++;
+    }
+  }
+}
+
+void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, node_t *start_node, node_t *end_node) {
+
+  u64 route_size;
+  road_t **route = dijkstra_roads(nodes, nodes_size, start_node, end_node, &route_size);
+
+  for (int i = 0; i < route_size; i++) {
+    // find corresponding road from dijkstra road
+    road_t **match = bsearch(&route[i], roads, roads_size, sizeof(roads[0]), compareRoads);
+    
+    if (match == NULL) {
+      fprintf(stderr, "Could not find dijkstra road with ID: %lu\n", route[i]->id);
+      continue;
+    }
+
+    // add dijkstra score
+    (*match)->dijkstra = 1;
+  }
+}
+
+road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, double max_salt) {
+  // start at depot node
+  node_t *current_node = depot_node;
+  u64 current_salt = max_salt;
+  
+  road_t **explored_roads = (road_t**)malloc(roads_size*sizeof(road_t));
+  u64 explored_roads_size = 0;
+  road_t **target_roads = (road_t**)malloc(roads_size*sizeof(road_t));
+  u64 target_roads_size = 0;
+
+  // set target_roads to roads with priority
+  add_priority_roads(roads, roads_size, target_roads, &target_roads_size, priority);
+
+  int best_score;
+  road_t *current_road;
+  road_t *next_road;
+  int nearby;
+  double distance;
+  node_t *target_node;
+
+  // while target_roads have not been salted
+  while (is_subset_roads(target_roads, target_roads_size, explored_roads, explored_roads_size)) {
+
+    // add route to depot if salt is low
+    if (current_salt < MINIMUM_SALT) {
+      add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node);
+    }
+
+    // check if current_node is not nearby prioritized roads then add route to them using add_dijkstra
+    nearby = 0;
+    for (int i = 0; i < current_node->amountOfConnects; i++) {
+      if (current_node->connects[i]->prio == priority) {
+        nearby = 1;
+        break;
+      }
+    }
+    if (nearby == 0) {
+      distance = 0.0;
+      
+      // find nearest node by flight distance
+      for (int i = 0; i < target_roads_size; i++) {
+        target_node = *node_from_id(nodes, nodes_size, target_roads[i]->nodeIds[0]);
+        if (distance > node_distance(*current_node, *target_node))
+          distance = node_distance(*current_node, *target_node);
+      }
+      add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, target_node);
+    }
+
+    // calculate scores and pick road with highest score
+    best_score = 0;
+    for (int i = 0; i < current_node->amountOfConnects; i++) {
+      current_road = current_node->connects[i];
+      current_road->score = 1/current_road->prio * 50 + current_road->is_salted * -100 + current_road->dijkstra * 10000;
+      if (current_road->score > best_score) {
+        best_score = current_road->score;
+        next_road = current_road;
+      }
+    }
+    
+    // move to next node
+    next_road->dijkstra = 0;
+    next_road->is_salted += 1;
+    current_salt -= next_road->length;
+    explored_roads[explored_roads_size] = next_road;
+    explored_roads_size++;
+    current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
+
+    // refill salt if at depot
+    if (current_node->id == depot_node->id) {
+      current_salt = max_salt;
+    }
+
+  }
+
+  free(target_roads);
+
+  return explored_roads;
+}
 
 /**
 
@@ -217,4 +325,29 @@ node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *e
   free(previous);
   free(to_check);
   return path;
+}
+
+road_t **dijkstra_roads(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size) {
+
+  // find dijkstra path from start_node to end_node
+  u64 dijkstra_nodes_size = 0;
+  node_t **dijkstra_nodes = dijkstra(nodes, nodes_size, start_node, end_node, &dijkstra_nodes_size);
+
+  // get roads from dijkstra nodes
+  u64 dijkstra_roads_size = dijkstra_nodes_size-1;
+  road_t **dijkstra_roads = (road_t**)calloc(dijkstra_roads_size, sizeof(road_t*));
+  node_t *other_node;
+  for (int i = 0; i < dijkstra_roads_size; i++) {
+    for (int j = 0; j < dijkstra_nodes[i]->amountOfConnects; j++) {
+      for (int k = 0; k < dijkstra_nodes[i+1]->amountOfConnects; k++) {
+        if (dijkstra_nodes[i]->connects[j]->id == dijkstra_nodes[i]->connects[k]->id)
+          dijkstra_roads[dijkstra_nodes_size++] = *(dijkstra_nodes[i]->connects);
+      }
+    }
+  }
+
+  *path_size = dijkstra_roads_size;
+
+  free(dijkstra_nodes);
+  return dijkstra_roads;
 }
