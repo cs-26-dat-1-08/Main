@@ -1,9 +1,16 @@
 #include "mtest.h"
 #include "algorithms.h"
-#include "osmlib.h"
 
 #define MAXNODES 1000
 #define MAXROADS 100
+
+/* TEST_RESOURCE_DIR is the test directory, ie: "/{...}/{...}/{...}/test", so files can be found by having a string like:
+
+char filepath = TEST_RESOURCE_DIR;
+#include "string.h"
+strcat(filepath, "/tiny.osm") # If file is in /test/tiny.osm
+strcat(filepath, "/../tiny.osm") # If file is in /tiny.osm
+*/
 
 TEST_CASE(test_is_subset_roads,
     /* Arrange */
