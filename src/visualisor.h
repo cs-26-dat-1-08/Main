@@ -43,3 +43,14 @@
  * @param[in] u64 size size of nodes-array
  */
 void visualisenodes(node_t **nodes, u64 size);
+
+/*
+ * Visualises roads in a given array using raylib.
+ * Runs in a loop until disturbed by user input.
+ *
+ * @param[in] node_t** nodes array of pointers to nodes.
+ * @param[in] u64 size size of nodes-array
+ * @param[in] road_t** road array of pointers to roads
+ * @param[in] u64 road_size size of road-array
+ */
+void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size);

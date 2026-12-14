@@ -79,7 +79,8 @@ int main(int arga, char** argb){
 
 
   /* Visualises the nodes */
-  visualisenodes(nodes, MAXNODES);
+  //visualisenodes(nodes, MAXNODES);
+  visualise_roads(nodes, MAXNODES, roads, MAXROADS);
 
   
 
