@@ -1,16 +1,9 @@
 #include "mtest.h"
 #include "algorithms.h"
+#include "string.h"
 
 #define MAXNODES 1000
 #define MAXROADS 100
-
-/* TEST_RESOURCE_DIR is the test directory, ie: "/{...}/{...}/{...}/test", so files can be found by having a string like:
-
-char filepath = TEST_RESOURCE_DIR;
-#include "string.h"
-strcat(filepath, "/tiny.osm") # If file is in /test/tiny.osm
-strcat(filepath, "/../tiny.osm") # If file is in /tiny.osm
-*/
 
 TEST_CASE(test_is_subset_roads,
     /* Arrange */
@@ -102,8 +95,9 @@ TEST_CASE(test_dijkstra,
     u64 nodes_count = 0;
     u64 roads_count = 0;
     
-    char filename[] = "../../tiny.osm";
-    setup(nodes, &nodes_count, roads, &roads_count, filename);
+    char filepath[256] = TEST_RESOURCE_DIR;
+    strcat(filepath, "/tiny.osm");
+    setup(nodes, &nodes_count, roads, &roads_count, filepath);
 
     node_t **path = NULL;
     u64 path_size = 0;
@@ -150,8 +144,9 @@ TEST_CASE(test_add_dijkstra_route,
     u64 nodes_size = 0;
     u64 roads_size = 0;
     
-    char filename[] = "../../tiny.osm";
-    setup(nodes, &nodes_size, roads, &roads_size, filename);
+    char filepath[256] = TEST_RESOURCE_DIR;
+    strcat(filepath, "/tiny.osm");
+    setup(nodes, &nodes_size, roads, &roads_size, filepath);
 
     node_t **s = node_from_id(nodes, nodes_size, 5);
     node_t **e = node_from_id(nodes, nodes_size, 8);
@@ -201,8 +196,9 @@ TEST_CASE(test_add_priority_roads,
     u64 nodes_size = 0;
     u64 roads_size = 0;
     
-    char filename[] = "../../tiny.osm";
-    setup(nodes, &nodes_size, roads, &roads_size, filename);
+    char filepath[256] = TEST_RESOURCE_DIR;
+    strcat(filepath, "/tiny.osm");
+    setup(nodes, &nodes_size, roads, &roads_size, filepath);
 
     
     u64 prio1_roads_size = 0;
@@ -297,8 +293,9 @@ TEST_CASE(test_salting_route,
     u64 nodes_size = 0;
     u64 roads_size = 0;
     
-    char filename[] = "../../tiny.osm";
-    setup(nodes, &nodes_size, roads, &roads_size, filename);
+    char filepath[256] = TEST_RESOURCE_DIR;
+    strcat(filepath, "/tiny.osm");
+    setup(nodes, &nodes_size, roads, &roads_size, filepath);
 
     u64 route_size;
     node_t **depot_node = node_from_id(nodes, nodes_size, 8);
