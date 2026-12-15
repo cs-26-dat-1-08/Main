@@ -1,5 +1,5 @@
 /*
-    <one line to give the program's name and a brief idea of what it does.>
+    A program for finding paths for road salting algorithmically in Aalborg Municipiality
     Copyright (C) 2026
       Anas Ahmed Yusuf
       Asger Peter Fuglsbjerg
@@ -20,6 +20,7 @@
     You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+
 #pragma once
 #include <stdint.h>
 #include <sys/types.h>

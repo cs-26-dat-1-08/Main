@@ -1,5 +1,5 @@
 /*
-    <one line to give the program's name and a brief idea of what it does.>
+    A program for finding paths for road salting algorithmically in Aalborg Municipiality
     Copyright (C) 2026
       Anas Ahmed Yusuf
       Asger Peter Fuglsbjerg
