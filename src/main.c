@@ -100,8 +100,8 @@ int main(int arga, char** argb){
   fprintf(stdout, "Basic greedy algorithm route total length: %.2lf (%.2lf%% of heuristic)\n", greedy_route_length, (greedy_route_length/heuristic_route_length)*100);
 
   /* Visualises the nodes */
-  // visualise_nodes(nodes, MAXNODES);
-  visualise_roads(nodes, MAXNODES, heuristic_route, heuristic_route_size);
+  // visualise_nodes(nodes, nodes_size);
+  visualise_roads(nodes, nodes_size, heuristic_route, heuristic_route_size);
 
   
 
