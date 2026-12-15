@@ -86,25 +86,21 @@ void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 ro
   u64 route_size;
   road_t **route = dijkstra_roads(nodes, nodes_size, start_node, end_node, &route_size);
 
-  // fprintf(stderr, "12\n");
   for (int i = 0; i < route_size; i++) {
     // find corresponding road from dijkstra road
     road_t **match = bsearch(&route[i], roads, roads_size, sizeof(roads[0]), compareRoads);
     
-  // fprintf(stderr, "13\n");
     if (match == NULL) {
       fprintf(stderr, "Could not find dijkstra road with ID: %lu\n", route[i]->id);
       continue;
     }
 
-  // fprintf(stderr, "14\n");
     // add dijkstra score
     (*match)->dijkstra = 1;
   }
 
   *dijkstra_count = route_size;
 
-  // fprintf(stderr, "15\n");
   free(route);
 }
 
