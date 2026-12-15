@@ -81,13 +81,35 @@ void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 ro
  * @param[in] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
  * @param[in] u64 size of the road_t-array.
  * @param[in] u8 priority of roads to salt.
- * @param[in] node_t node with salt depot.
+ * @param[in] node_t pointer to node with salt depot (also used as starting point).
  * @param[in] double max salt capacity of salting vehicle.
- * @return *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[out] u64 size of returned route array.
+ * @return *road_t[] road_t-array of malloc'ed pointers to roads.
  */
-road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, u64 *route_size);
+road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, double max_salt, u64 *route_size);
 
-
+/*
+ * Returns a pointer-array of nodes as a route from the start_node to the end_node.
+ * Ordered from start to end.
+ *
+ * @param[in] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[in] u64 size of the node_t-array.
+ * @param[in] *node_t pointer to start_node.
+ * @param[in] *node_t pointer to end_node.
+ * @param[out] u64 size of returned route array.
+ * @return *node_t[] node_t-array of malloc'ed pointers to nodes.
+ */
 node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size);
 
+/*
+ * Returns a pointer-array of roads as a route from the start_node to the end_node.
+ * Ordered from start to end.
+ *
+ * @param[in] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[in] u64 size of the node_t-array.
+ * @param[in] *node_t pointer to start_node.
+ * @param[in] *node_t pointer to end_node.
+ * @param[out] u64 size of returned route array.
+ * @return *road_t[] road_t-array of malloc'ed pointers to roads.
+ */
 road_t **dijkstra_roads(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size);

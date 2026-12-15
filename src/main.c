@@ -80,8 +80,17 @@ int main(int arga, char** argb){
 
   /* Run algorithms */
   u64 route_size;
-  road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, nodes[0], &route_size);
-  // TODO: basic greedy algo
+  node_t **depot_node = node_from_id(nodes, nodes_size, 1591003630);
+  double max_salt = 200000.0;
+  road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
+
+  fprintf(stderr, "Total route size: %lu\n", route_size);
+  for (int i = 0; i < route_size; i++) {
+    fprintf(stderr, "%lu, ", route[i]->id);
+  }
+  fprintf(stderr,"\n");
+  
+  /* TODO: basic greedy algo */
 
   /* TODO: compare algorithms */
 
@@ -100,10 +109,6 @@ int main(int arga, char** argb){
     free(roads[i]);
   }
 
-  for(int i = 0; i < roads_size; ++i){
-      free(route[i]->nodeIds);
-      free(route[i]);
-  }
   free(route);
   
   return 0;

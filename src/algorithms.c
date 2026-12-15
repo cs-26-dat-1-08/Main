@@ -27,8 +27,8 @@
 #include <stdbool.h>
 #include "algorithms.h"
 
-#define MAX_SALT 2000.0
-#define MINIMUM_SALT MAX_SALT/10
+#define MAX_SALT 2000000.0
+#define MIN_SALT_MULT 0.1
 #define PRIO_SCORE_MULT 50
 #define SALTED_SCORE_MULT 100
 #define DIJKSTRA_SCORE_MULT 10000
@@ -86,28 +86,33 @@ void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 ro
   u64 route_size;
   road_t **route = dijkstra_roads(nodes, nodes_size, start_node, end_node, &route_size);
 
+  // fprintf(stderr, "12\n");
   for (int i = 0; i < route_size; i++) {
     // find corresponding road from dijkstra road
     road_t **match = bsearch(&route[i], roads, roads_size, sizeof(roads[0]), compareRoads);
     
+  // fprintf(stderr, "13\n");
     if (match == NULL) {
       fprintf(stderr, "Could not find dijkstra road with ID: %lu\n", route[i]->id);
       continue;
     }
 
+  // fprintf(stderr, "14\n");
     // add dijkstra score
     (*match)->dijkstra = 1;
   }
 
   *dijkstra_count = route_size;
 
+  // fprintf(stderr, "15\n");
   free(route);
 }
 
-road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, u64 *route_size) {
+road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, double max_salt, u64 *route_size) {
   // start at depot node
   node_t *current_node = depot_node;
-  double current_salt = MAX_SALT;
+  double current_salt = max_salt;
+  double minimum_salt = max_salt*MIN_SALT_MULT;
   
   u64 explored_roads_size = 0;
   road_t **explored_roads = (road_t**)calloc(roads_size, sizeof(road_t));
@@ -128,11 +133,6 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
   double distance;
   node_t *target_node;
 
-  fprintf(stderr, "Target_roads: ");
-  for (int i = 0; i < target_roads_size; i++) {
-    fprintf(stderr, "%lu, ", target_roads[i]->id);
-  }
-  fprintf(stderr,"\n");
 
   // while target_roads have not been salted
   while (target_roads_size != 0) {
@@ -140,7 +140,7 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
     // only add new dijkstra route if not on one
     if (dijkstra_count == 0) {
       // add route to depot if salt is low
-      if (current_salt < MINIMUM_SALT) {
+      if (current_salt < minimum_salt) {
         fprintf(stderr,"salt low, adding dijkstra\n");
         add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
       }
@@ -183,16 +183,8 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
         next_road = current_road;
       }
     }
-    fprintf(stderr, "\nCurrent_node: %lu\n", current_node->id);
-    fprintf(stderr, "Choosing road %lu with score %ld\n", next_road->id, next_road->score);
-    fprintf(stderr, "  prio: %ld\n", (i64)(next_road->prio-priority) * PRIO_SCORE_MULT);
-    fprintf(stderr, "  is_salted: %ld\n", (i64)next_road->is_salted * SALTED_SCORE_MULT);
-    fprintf(stderr, "  dijkstra: %ld\n", (i64)next_road->dijkstra * DIJKSTRA_SCORE_MULT);
-    fprintf(stderr, "  (length): %lf\n", next_road->length);
-    fprintf(stderr, "  (cur.salt): %lf\n", current_salt);
 
     
-    fprintf(stderr, "from %lu ", current_node->id);
     // move to next node
     next_road->dijkstra = 0;
     next_road->is_salted += 1;
@@ -200,8 +192,6 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
     explored_roads[explored_roads_size++] = next_road;
     current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
     if (dijkstra_count > 0) dijkstra_count--;
-    fprintf(stderr, "to %lu \n", current_node->id);
-    // TODO: add is_salting stuff
 
     // check if road is a target and remove it
     // we can't binary search, as the roads are not numerically ordered
@@ -219,12 +209,6 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
     if (current_node->id == depot_node->id) {
       current_salt = MAX_SALT;
     }
-
-    fprintf(stderr, "Explored_roads: ");
-    for (int i = 0; i < explored_roads_size; i++) {
-      fprintf(stderr, "%lu, ", explored_roads[i]->id);
-    }
-    fprintf(stderr,"\n");
 
   }
 

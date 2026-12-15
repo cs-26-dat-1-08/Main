@@ -302,7 +302,8 @@ TEST_CASE(test_salting_route,
 
     u64 route_size;
     node_t **depot_node = node_from_id(nodes, nodes_size, 8);
-    road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, &route_size);
+    double max_salt = 2000.0;
+    road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
     fprintf(stderr, "route size: %lu\n", route_size);
     for (u64 i = 0; i < route_size; i++) {

@@ -191,6 +191,7 @@ void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, c
   }
 
   // Filtrerer yderligere nodes ud baseret på om de har en connection til en eller flere roads.
+  // Dermed undgår vi ting som lygtepæle i datasættet.
   uint count = 0;
   for (uint i = 0; i < nodeindex; ++i)
     if(nodes[i]->amountOfConnects > 1) ++count;
