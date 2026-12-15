@@ -23,6 +23,7 @@
 
 #include "visualisor.h"
 #include "raylib.h"
+#include "stdlib.h"
 
 void visualisenodes(node_t *nodes[], u64 size){
   double xmin = 5000, xmax, ymin = 5000, ymax;
@@ -61,6 +62,84 @@ void visualisenodes(node_t *nodes[], u64 size){
         (nodes[i]->longitude - xcenter)*scale + renderx / 2,
         -(nodes[i]->latitude - ycenter)*scale + rendery / 2,
         NODE_RADIUS, NODE_COLOR);
+    }
+    EndDrawing();
+  }
+  CloseWindow();
+  return;
+}
+
+void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size) {
+  double xmin = 5000, xmax, ymin = 5000, ymax;
+
+  // Danner et 'canvas' som kan rumme alle kordinater
+  for(u64 i = 0; nodes[i]->longitude || nodes[i]->latitude; ++i){
+    if(nodes[i]->amountOfConnects < 2) continue;
+    xmin = xmin > nodes[i]->longitude ? nodes[i]->longitude : xmin;
+    ymin = ymin > nodes[i]->latitude  ? nodes[i]->latitude  : ymin;
+    xmax = xmax < nodes[i]->longitude ? nodes[i]->longitude : xmax;
+    ymax = ymax < nodes[i]->latitude  ? nodes[i]->latitude  : ymax;
+  }
+
+  // finder midten
+  double xcenter = (xmax + xmin) / 2;
+  double ycenter = (ymax + ymin) / 2;
+  double xdiff = xmax - xmin;
+  double ydiff = ymax - ymin;
+
+
+  SetTraceLogLevel(LOG_NONE); // Fjerner logbeskeder
+  InitWindow(MINWIDTH, MINHEIGHT, WINDOWTITLE_EDGE); // Laver vinduet, og klargører raylibs grafiksystem
+  SetWindowState(FLAG_WINDOW_RESIZABLE); // Gør det muligt at ændre størelsen mens programmet kører
+  SetWindowMinSize(MINWIDTH, MINHEIGHT); // Sætter en nedre grænse for brugeren i forhold til størelsen af vinduet.
+  SetTargetFPS(TARGET_FPS); // Setter programmets FPS så den ikke kører for ofte (Tager meget processorkraft).
+
+  // Hoved loop som kører indtil brugeren lukker for programmet
+  while(!WindowShouldClose()){
+
+    // Beregner en skaleringsfaktor, så det altid kan være i vinduet
+    // Er i while-loopet så vinduet kan resizes
+    double renderx = GetRenderWidth();
+    double rendery = GetRenderHeight();
+    double xscale = renderx/xdiff;
+    double yscale = rendery/ydiff;
+    double scale = xscale < yscale ? xscale : yscale;
+
+
+    BeginDrawing(); // gør canvas klar til at blive tegnet på
+    ClearBackground(RAYWHITE); // maler baggrunden hvid
+
+    int h = 0;
+    // for loop til at tegne alle roads
+    for(u64 i = 0; i < road_size; ++i){
+
+      // finder den forrige node, og tegner imellem de 2
+      for (u64 j = 1; j < roads[i]->nodeAmount; ++j) {
+
+        // henter id'erne for de to sammenhængende nodes
+        nid_t prev = roads[i]->nodeIds[j-1]; // prev for previous
+        nid_t curr = roads[i]->nodeIds[j]; // curr for current
+
+        // finder den specifikke node ud fra id'et
+        node_t **node_prev = node_from_id(nodes, size, prev);
+        node_t **node_curr = node_from_id(nodes, size, curr);
+        // tjekker efter NULL
+        if (node_prev == NULL) continue;
+        if (node_curr == NULL) continue;
+
+        // definere node-pointeren
+        node_t *prev_node = *node_prev;
+        node_t *current_node = *node_curr;
+
+        Color edge = ColorFromHSV(++h, 1, 1);
+
+        // Tegner linjen mellem nodes
+        DrawLine((current_node->longitude - xcenter)*scale + renderx / 2,
+        -(current_node->latitude - ycenter)*scale + rendery / 2,
+        (prev_node->longitude - xcenter)*scale + renderx / 2,
+        -(prev_node->latitude - ycenter)*scale + rendery / 2,
+        edge);
+      }
     }
     EndDrawing();
   }
