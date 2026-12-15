@@ -27,6 +27,7 @@
 #include <stdbool.h>
 #include <float.h>
 #include "algorithms.h"
+#include "osmlib.h"
 
 #define MAX_SALT 2000000.0
 #define MIN_SALT_MULT 0.1
@@ -124,8 +125,8 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
 
   u64 dijkstra_count = 0;
 
-  // while target_roads have not been salted
-  while (target_roads_size != 0) {
+  // while target_roads have not been salted or not at depot node
+  while ( target_roads_size != 0 || current_node->id != depot_node->id )  {
 
     // only add new dijkstra route if not already on one
     if (dijkstra_count == 0) {
@@ -152,9 +153,9 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
         for (int i = 0; i < target_roads_size; i++) {
           for (int j = 0; j < target_roads[i]->nodeAmount; j++) {
             comp_node = *node_from_id(nodes, nodes_size, target_roads[i]->nodeIds[j]);
-            
-            if (distance > node_distance(*current_node, *target_node)) {
-              distance = node_distance(*current_node, *target_node);
+            double comp_distance = node_distance(*current_node, *comp_node);
+            if (distance > comp_distance) {
+              distance = comp_distance;
               target_node = comp_node;
             }
           }
@@ -211,6 +212,11 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
         
         break;
       }
+    }
+
+    // route back to depot if done
+    if (target_roads_size == 0) {
+      add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
     }
 
     // refill salt if at depot
