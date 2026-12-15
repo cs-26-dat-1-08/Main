@@ -27,16 +27,35 @@
 #include <stdbool.h>
 #include "algorithms.h"
 
+#define MAX_SALT 2000000.0
+#define MIN_SALT_MULT 0.1
+#define PRIO_SCORE_MULT 50
+#define SALTED_SCORE_MULT 100
+#define DIJKSTRA_SCORE_MULT 10000
+#define SALT_COST_MULT 1
+
 int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
+  int is_subset = 1;
+  
+  // the road array is not guaranteed to be sorted, so a copy is made to avoid changing the order
+  road_t **sorted_roads = (road_t**)calloc(size,sizeof(road_t*));
+  for (int i = 0; i < size; i++) {
+    sorted_roads[i] = roads[i];
+  }
+  qsort(sorted_roads, size, sizeof(sorted_roads[0]), compareRoads);
+
   // iterate through each road in subset_roads
   for (int i = 0; i < subset_size; ++i) {
     // Try to binary search for the ID in the subset_road in the roads.
-    road_t **hi = bsearch(&subset_roads[i], roads, size, sizeof(roads[0]), compareRoads);
+    road_t **hi = bsearch(&subset_roads[i], sorted_roads, size, sizeof(sorted_roads[0]), compareRoads);
     // If it could not find one, it is not a subset.
-    if(hi == NULL) return 0;
+    if(hi == NULL) is_subset = 0;
   }
+
+  free(sorted_roads);
+  
   // As it is not not a subset it must be a subset.
-  return 1;
+  return is_subset;
 }
 
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road) {
@@ -53,6 +72,145 @@ node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t ro
 }
 
 
+void add_priority_roads(road_t *roads[], u64 roads_size, road_t *prio_roads[], u64 *prio_roads_size, u8 priority) {
+  for (int i = 0; i < roads_size; i++) {
+    if (roads[i]->prio == priority) {
+      prio_roads[*prio_roads_size] = roads[i];
+      (*prio_roads_size)++;
+    }
+  }
+}
+
+void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, node_t *start_node, node_t *end_node, u64 *dijkstra_count) {
+
+  u64 route_size;
+  road_t **route = dijkstra_roads(nodes, nodes_size, start_node, end_node, &route_size);
+
+  for (int i = 0; i < route_size; i++) {
+    // find corresponding road from dijkstra road
+    road_t **match = bsearch(&route[i], roads, roads_size, sizeof(roads[0]), compareRoads);
+    
+    if (match == NULL) {
+      fprintf(stderr, "Could not find dijkstra road with ID: %lu\n", route[i]->id);
+      continue;
+    }
+
+    // add dijkstra score
+    (*match)->dijkstra = 1;
+  }
+
+  *dijkstra_count = route_size;
+
+  free(route);
+}
+
+road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, double max_salt, u64 *route_size) {
+  // start at depot node
+  node_t *current_node = depot_node;
+  double current_salt = max_salt;
+  double minimum_salt = max_salt*MIN_SALT_MULT;
+  
+  u64 explored_roads_size = 0;
+  road_t **explored_roads = (road_t**)calloc(roads_size, sizeof(road_t));
+  if (explored_roads == NULL) { fprintf(stderr, "Out of memory.\n"); exit(EXIT_FAILURE); }
+
+  u64 target_roads_size = 0;
+  road_t **target_roads = (road_t**)calloc(roads_size, sizeof(road_t));
+  if (target_roads == NULL) { fprintf(stderr, "Out of memory.\n"); exit(EXIT_FAILURE); }
+
+  // set target_roads to roads with priority
+  add_priority_roads(roads, roads_size, target_roads, &target_roads_size, priority);
+
+  i64 best_score;
+  road_t *current_road;
+  road_t *next_road;
+  int nearby;
+  u64 dijkstra_count = 0;
+  double distance;
+  node_t *target_node;
+
+
+  // while target_roads have not been salted
+  while (target_roads_size != 0) {
+
+    // only add new dijkstra route if not on one
+    if (dijkstra_count == 0) {
+      // add route to depot if salt is low
+      if (current_salt < minimum_salt) {
+        add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
+      }
+
+      // check if current_node is not nearby prioritized roads then add route to them using add_dijkstra
+      nearby = 0;
+      for (int i = 0; i < current_node->amountOfConnects; i++) {
+        if (current_node->connects[i]->prio == priority) {
+          nearby = 1;
+          break;
+        }
+      }
+      if (nearby == 0) {
+        distance = 0.0;
+      
+        // find nearest node by flight distance
+        for (int i = 0; i < target_roads_size; i++) {
+          // check for both nodes
+          for (int j = 0; j < target_roads[i]->nodeAmount; j++) {
+            target_node = *node_from_id(nodes, nodes_size, target_roads[i]->nodeIds[j]);
+            if (distance > node_distance(*current_node, *target_node))
+              distance = node_distance(*current_node, *target_node);
+          }
+        }
+        
+        add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, target_node, &dijkstra_count);
+      }
+    }
+
+    // calculate scores and pick road with highest score
+    best_score = -100000;
+    for (int i = 0; i < current_node->amountOfConnects; i++) {
+      current_road = current_node->connects[i];
+      current_road->score = - (current_road->prio-priority) * PRIO_SCORE_MULT
+                            - current_road->is_salted * SALTED_SCORE_MULT
+                            + current_road->dijkstra * DIJKSTRA_SCORE_MULT;
+      if (current_road->score > best_score) {
+        best_score = current_road->score;
+        next_road = current_road;
+      }
+    }
+
+    
+    // move to next node
+    next_road->dijkstra = 0;
+    next_road->is_salted += 1;
+    current_salt -= next_road->length * SALT_COST_MULT;
+    explored_roads[explored_roads_size++] = next_road;
+    current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
+    if (dijkstra_count > 0) dijkstra_count--;
+
+    // check if road is a target and remove it
+    // we can't binary search, as the roads are not numerically ordered
+    for (int i = 0; i < target_roads_size; i++) {
+      if (next_road->id == target_roads[i]->id) {
+        for (int j = i; j < target_roads_size - 1; j++) {
+          target_roads[j] = target_roads[j+1];
+        }
+        target_roads_size--;
+        break;
+      }
+    }
+
+    // refill salt if at depot
+    if (current_node->id == depot_node->id) {
+      current_salt = MAX_SALT;
+    }
+
+  }
+
+  free(target_roads);
+
+  *route_size = explored_roads_size;
+  return explored_roads;
+}
 
 /**
 
@@ -217,4 +375,34 @@ node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *e
   free(previous);
   free(to_check);
   return path;
+}
+
+road_t **dijkstra_roads(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size) {
+
+  // find dijkstra path from start_node to end_node
+  u64 dijkstra_nodes_size = 0;
+  node_t **dijkstra_nodes = dijkstra(nodes, nodes_size, start_node, end_node, &dijkstra_nodes_size);
+
+  // get roads from dijkstra nodes
+  u64 dijkstra_roads_size = dijkstra_nodes_size-1;
+  u64 dijkstra_roads_index = 0;
+  road_t **dijkstra_roads = (road_t**)calloc(dijkstra_roads_size, sizeof(road_t*));
+  node_t *other_node;
+  for (u64 i = 0; i < dijkstra_roads_size; i++) {
+    for (u64 j = 0; j < dijkstra_nodes[i]->amountOfConnects; j++) {
+      // get the opposite node of the current road
+      other_node = *opposite_node(nodes, nodes_size, *dijkstra_nodes[i], *dijkstra_nodes[i]->connects[j]);
+      // check if the opposite node is the next in dijkstra route
+      if (other_node->id == dijkstra_nodes[i+1]->id) {
+        // therfore this must be the next road
+        dijkstra_roads[dijkstra_roads_index++] = dijkstra_nodes[i]->connects[j];
+        break;
+      }
+    }
+  }
+
+  *path_size = dijkstra_roads_size;
+
+  free(dijkstra_nodes);
+  return dijkstra_roads;
 }

@@ -144,7 +144,7 @@ void buildroad(road_t *awesome, xmlNode *node){
   return;
 }
 
-void setup(road_t *roads[], node_t *nodes[], char *filename){
+void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, char *filename) {
   u64 nodeindex = 0, roadindex = 0;
   
   // xmlDoc *document = xmlReadFile(filename, NULL, 0);
@@ -191,6 +191,7 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
   }
 
   // Filtrerer yderligere nodes ud baseret på om de har en connection til en eller flere roads.
+  // Dermed undgår vi ting som lygtepæle i datasættet.
   uint count = 0;
   for (uint i = 0; i < nodeindex; ++i)
     if(nodes[i]->amountOfConnects > 1) ++count;
@@ -206,6 +207,9 @@ void setup(road_t *roads[], node_t *nodes[], char *filename){
   fprintf(stdout, "Total nodes: %lu\n", nodeindex);
   fprintf(stdout, "Total nodes: %u (Filtered)\n", count);
   fprintf(stdout, "Total roads: %lu (split)\n", roadindex);
+
+  *nodes_size = nodeindex;
+  *roads_size = roadindex;
 
   xmlFreeDoc(document);
   xmlCleanupParser();

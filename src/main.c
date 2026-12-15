@@ -51,6 +51,9 @@ int main(int arga, char** argb){
   static node_t *nodes[MAXNODES];
   static road_t *roads[MAXROADS];
 
+  u64 nodes_size;
+  u64 roads_size;
+
   for(int i = 0; i < MAXNODES; ++i){
     nodes[i] = calloc(1, sizeof(node_t));
     if (nodes[i] == NULL) {
@@ -75,10 +78,23 @@ int main(int arga, char** argb){
   }
 
   /* Setting up the structs, check osmlib.c/h */  
-  setup(roads, nodes, argb[1]);
+  setup(nodes, &nodes_size, roads, &roads_size, argb[1]);
 
-  /* TODO: Run algoritms */
+  /* Run algorithms */
+  u64 route_size;
+  node_t **depot_node = node_from_id(nodes, nodes_size, 1591003630);
+  double max_salt = 200000.0;
+  road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
+  fprintf(stderr, "Total route size: %lu\n", route_size);
+  for (int i = 0; i < route_size; i++) {
+    fprintf(stderr, "%lu, ", route[i]->id);
+  }
+  fprintf(stderr,"\n");
+  
+  /* TODO: basic greedy algo */
+
+  /* TODO: compare algorithms */
 
   /* Visualises the nodes */
   // visualise_nodes(nodes, MAXNODES);
@@ -95,5 +111,8 @@ int main(int arga, char** argb){
     free(roads[i]->nodeIds);
     free(roads[i]);
   }
+
+  free(route);
+  
   return 0;
 }
