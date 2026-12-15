@@ -194,10 +194,10 @@ void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, c
   // Dermed undgår vi ting som lygtepæle i datasættet.
   uint count = 0;
   for (uint i = 0; i < nodeindex; ++i)
-    if(nodes[i]->amountOfConnects > 1) ++count;
+    if(nodes[i]->amountOfConnects > 0) ++count;
   node_t* newNodes[count];
   for (uint i = 0, j = 0; i < nodeindex; ++i){
-    if(nodes[i]->amountOfConnects > 1){
+    if(nodes[i]->amountOfConnects > 0){
       newNodes[j] = nodes[i];
       ++j;
     }
