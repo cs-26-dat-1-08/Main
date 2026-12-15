@@ -30,3 +30,13 @@ Or with additional compilation flags:
 ```
   CMAKE_BUILD_TYPE=CUSTOMDEBUG cmake .. && make && ctest --output-on-failure
 ```
+
+
+
+# Running the program
+The program takes two arguments, a filepath to a filtered .osm-file (Retrieved for example from [osm-import](https://github.com/cs-26-dat-1-08/osm-import)) as well as the `nodeid` of the salt depot retrieved from the dataset.
+
+For example:
+```
+  ./main ~/osm-import/aalborg.osm 1591003630
+```
