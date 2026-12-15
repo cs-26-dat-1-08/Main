@@ -63,7 +63,7 @@
     <nd ref="6"/>
     <nd ref="8"/>
     <nd ref="4"/>
-    <tag k="highway" v="primary"/>
+    <tag k="highway" v="tertiary"/>
   </way>
   <way id="6">
     <nd ref="1"/>

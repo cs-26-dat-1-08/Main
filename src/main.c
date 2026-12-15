@@ -78,8 +78,12 @@ int main(int arga, char** argb){
   /* Setting up the structs, check osmlib.c/h */  
   setup(nodes, &nodes_size, roads, &roads_size, argb[1]);
 
-  /* TODO: Run algoritms */
-  road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, nodes[0], 1000.0);
+  /* Run algorithms */
+  u64 route_size;
+  road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, nodes[0], &route_size);
+  // TODO: basic greedy algo
+
+  /* TODO: compare algorithms */
 
   /* Visualises the nodes */
   visualisenodes(nodes, MAXNODES);
@@ -96,6 +100,10 @@ int main(int arga, char** argb){
     free(roads[i]);
   }
 
+  for(int i = 0; i < roads_size; ++i){
+      free(route[i]->nodeIds);
+      free(route[i]);
+  }
   free(route);
   
   return 0;

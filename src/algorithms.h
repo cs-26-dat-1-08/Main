@@ -69,7 +69,7 @@ void add_priority_roads(road_t *roads[], u64 roads_size, road_t *prio_roads[], u
  * @param[in] node_t starting node for dijkstra.
  * @param[in] node_t ending node for dijkstra.
  */
-void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, node_t *start_node, node_t *end_node);
+void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, node_t *start_node, node_t *end_node, u64 *dijkstra_count);
 
 /*
  * Returns a pointer-array of roads in the order of a salting route
@@ -84,7 +84,7 @@ void add_dijkstra_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 ro
  * @param[in] double max salt capacity of salting vehicle.
  * @return *road_t[] road_t-array of pre-malloc'ed pointers to roads.
  */
-road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, double max_salt);
+road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, u64 *route_size);
 
 
 node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size);
