@@ -38,9 +38,9 @@ int main(int arga, char** argb){
    */
   switch (arga){
     default:
-      fprintf(stderr, "Usage: %s FILE.osm\n", argb[0]);
+      fprintf(stderr, "Usage: %s [FILE.osm] [Depot node ID]\n", argb[0]);
       return 1;
-    case 2:
+    case 3:
       // TODO: Input sanitasion, make sure argb[1] is a proper filepath.
       break;
   }
@@ -82,7 +82,7 @@ int main(int arga, char** argb){
 
   /* Run algorithms */
   u64 route_size;
-  node_t **depot_node = node_from_id(nodes, nodes_size, 1591003630);
+  node_t **depot_node = node_from_id(nodes, nodes_size, (u64)atoll(argb[2]));
   double max_salt = 200000.0;
   road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
