@@ -23,7 +23,7 @@
 
 #include "visualisor.h"
 #include "raylib.h"
-#include "stdio.h"
+#include "stdlib.h"
 
 void visualisenodes(node_t *nodes[], u64 size){
   double xmin = 5000, xmax, ymin = 5000, ymax;
@@ -89,15 +89,16 @@ void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size) {
 
 
   SetTraceLogLevel(LOG_NONE); // Fjerner logbeskeder
-  InitWindow(MINWIDTH, MINHEIGHT, WINDOWTITLE_NODE); // Laver vinduet, og klargører raylibs grafiksystem
+  InitWindow(MINWIDTH, MINHEIGHT, WINDOWTITLE_EDGE); // Laver vinduet, og klargører raylibs grafiksystem
   SetWindowState(FLAG_WINDOW_RESIZABLE); // Gør det muligt at ændre størelsen mens programmet kører
   SetWindowMinSize(MINWIDTH, MINHEIGHT); // Sætter en nedre grænse for brugeren i forhold til størelsen af vinduet.
-  SetTargetFPS(TARGET_FPS); // Låser programmets FPS
+  SetTargetFPS(TARGET_FPS); // Setter programmets FPS så den ikke kører for ofte (Tager meget processorkraft).
 
   // Hoved loop som kører indtil brugeren lukker for programmet
   while(!WindowShouldClose()){
 
     // Beregner en skaleringsfaktor, så det altid kan være i vinduet
+    // Er i while-loopet så vinduet kan resizes
     double renderx = GetRenderWidth();
     double rendery = GetRenderHeight();
     double xscale = renderx/xdiff;

@@ -22,12 +22,13 @@
 */
 
 #pragma once
-#include "algorithms.h"
+#include "osmlib.h"
 
 // Window settings
 #define MINWIDTH 960.0
 #define MINHEIGHT 540.0
 #define WINDOWTITLE_NODE "Visualising nodes"
+#define WINDOWTITLE_EDGE "Visualising path"
 #define TARGET_FPS 3
 
 // Drawing settings
@@ -41,7 +42,7 @@
  * @param[in] node_t** nodes array of pointers to nodes.
  * @param[in] u64 size size of nodes-array
  */
-void visualisenodes(node_t **nodes, u64 size);
+void visualise_nodes(node_t **nodes, u64 size);
 
 /*
  * Visualises roads in a given array using raylib.
