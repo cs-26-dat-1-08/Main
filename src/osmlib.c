@@ -191,22 +191,22 @@ void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, c
   }
 
   // Filtrerer yderligere nodes ud baseret på om de har en connection til en eller flere roads.
-  // Dermed undgår vi ting som lygtepæle i datasættet.
+  // Dermed undgår vi urelaterede ting som lygtepæle i datasættet.
   uint count = 0;
-  for (uint i = 0; i < nodeindex; ++i)
-    if(nodes[i]->amountOfConnects > 0) ++count;
-  node_t* newNodes[count];
   for (uint i = 0, j = 0; i < nodeindex; ++i){
-    if(nodes[i]->amountOfConnects > 0){
-      newNodes[j] = nodes[i];
-      ++j;
+    if(nodes[i]->amountOfConnects > 0) {
+      // we have to switch nodes[i] and nodes[count] as simply overriding one would
+      // mean multiple pointers to the same node, resulting in double frees in main.
+      node_t *temp_node = nodes[count];
+      nodes[count] = nodes[i];
+      nodes[i] = temp_node;
+      count++;
     }
   }
+  nodeindex = count;
   
-
   fprintf(stdout, "Total nodes: %lu\n", nodeindex);
-  fprintf(stdout, "Total nodes: %u (Filtered)\n", count);
-  fprintf(stdout, "Total roads: %lu (split)\n", roadindex);
+  fprintf(stdout, "Total roads: %lu\n", roadindex);
 
   *nodes_size = nodeindex;
   *roads_size = roadindex;
