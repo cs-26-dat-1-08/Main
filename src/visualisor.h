@@ -33,7 +33,6 @@
 // Drawing settings
 #define NODE_RADIUS 2
 #define NODE_COLOR GOLD
-#define EDGE_COLOR BLUE
 
 /*
  * Visualises nodes in a given array using raylib.

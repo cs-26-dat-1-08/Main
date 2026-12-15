@@ -108,7 +108,7 @@ void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size) {
     BeginDrawing(); // gør canvas klar til at blive tegnet på
     ClearBackground(RAYWHITE); // maler baggrunden hvid
 
-
+    int h = 0;
     // for loop til at tegne alle roads
     for(u64 i = 0; i < road_size; ++i){
 
@@ -130,12 +130,14 @@ void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size) {
         node_t *prev_node = *node_prev;
         node_t *current_node = *node_curr;
 
+        Color edge = ColorFromHSV(++h, 1, 1);
+
         // Tegner linjen mellem nodes
         DrawLine((current_node->longitude - xcenter)*scale + renderx / 2,
         -(current_node->latitude - ycenter)*scale + rendery / 2,
         (prev_node->longitude - xcenter)*scale + renderx / 2,
         -(prev_node->latitude - ycenter)*scale + rendery / 2,
-        EDGE_COLOR);
+        edge);
       }
     }
     EndDrawing();
