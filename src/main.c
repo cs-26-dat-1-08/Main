@@ -81,24 +81,27 @@ int main(int arga, char** argb){
   setup(nodes, &nodes_size, roads, &roads_size, argb[1]);
 
   /* Run algorithms */
-  u64 route_size;
   node_t **depot_node = node_from_id(nodes, nodes_size, (u64)atoll(argb[2]));
   double max_salt = 200000.0;
-  road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
-
-  fprintf(stderr, "Total route size: %lu\n", route_size);
-  for (int i = 0; i < route_size; i++) {
-    fprintf(stderr, "%lu, ", route[i]->id);
-  }
-  fprintf(stderr,"\n");
   
-  /* TODO: basic greedy algo */
+  u64 heuristic_route_size;
+  road_t **heuristic_route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &heuristic_route_size);
 
-  /* TODO: compare algorithms */
+  /* TODO: basic greedy algo */
+  // u64 greedy_route_size = 
+  // road_t **greedy_route = 
+
+  /* Compare algorithms */
+  double heuristic_route_length = total_length(heuristic_route, heuristic_route_size);
+  // double greedy_route_length = total_length(greedy_route, greedy_route_size);
+  double greedy_route_length = 1821903.0; // temp value
+
+  fprintf(stdout, "Heuristic algorithm route total length: %.2lf (%.2lf%% of greedy)\n", heuristic_route_length, (heuristic_route_length/greedy_route_length)*100);
+  fprintf(stdout, "Basic greedy algorithm route total length: %.2lf (%.2lf%% of heuristic)\n", greedy_route_length, (greedy_route_length/heuristic_route_length)*100);
 
   /* Visualises the nodes */
   // visualise_nodes(nodes, MAXNODES);
-  visualise_roads(nodes, MAXNODES, route, route_size);
+  visualise_roads(nodes, MAXNODES, heuristic_route, heuristic_route_size);
 
   
 
@@ -112,7 +115,7 @@ int main(int arga, char** argb){
     free(roads[i]);
   }
 
-  free(route);
+  free(heuristic_route);
   
   return 0;
 }
