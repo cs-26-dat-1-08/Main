@@ -137,7 +137,6 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
     if (dijkstra_count == 0) {
       // add route to depot if salt is low
       if (current_salt < minimum_salt) {
-        fprintf(stderr,"salt low, adding dijkstra\n");
         add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
       }
 
@@ -150,7 +149,6 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
         }
       }
       if (nearby == 0) {
-        fprintf(stderr, "not nearby, adding dijkstra\n");
         distance = 0.0;
       
         // find nearest node by flight distance
