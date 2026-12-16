@@ -212,63 +212,34 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
   return explored_roads;
 }
 
-/**
-
-
- * Compare two greedy algorithms on the same map, for each salt capacity Q.
- * Both: salt only class 1 roads that fit the salt left, drive home by
- * Dijkstra to refill when nothing fits, and when everything is salted.
- *
- * Heuristic: Dijkstra finds the nearest fitting road by driving distance.
- * Naive:     salts a touching road if one fits otherwise drives one road at a
- *            time towards the nearest fitting road by air distance (coordinates)
- *            and use Dijkstra once if it drives in a loop.
-
- SETUP
-//mark class 1 roads that are unreachable or longer than Q as skipped
-current := depot
-salt := Q
-trips := 1
-
-HEURISTIC USES DIJKSTRA
-while unsalted class 1 roads remain:
- t := Dijkstra(current): nearest node touching a road that fits
- if no t:
-  drive home by Dijkstra
-  current := depot
-  salt := Q
-  trips := trips + 1
- else:
-  drive to t
-  salt that road
-  current := other end of that road
-  drive home by Dijkstra
-
-NAIVE (BASIC GREEDY)
-while unsalted class 1 roads remain:
- if a road that fits touches current:
-  salt it
-  current := other end of that road
-  target := none
- else:
-  if target = none:
-   target := start of the fitting road closest to current by air
-  if target = none:
-   drive home by Dijkstra
-   current := depot
-   salt := Q
-   trips := trips + 1
- else if steps > number of nodes:        // going in circles
-   drive to target by Dijkstra
-   current := target
-   stuck := stuck + 1
- else:
-  r := road at current whose far end is closest to target by air
-  (no U-turn unless dead end)
-  drive r
-  current := far end of r
-  drive home by Dijkstra
-**/
+/*
+ NAIVE (BASIC GREEDY)
+ current := depot, salt := Q, steps := 0, target := none
+ while unsalted class 1 roads remain:
+  if a road that fits touches current:
+   salt it, current := other end of that road
+   steps := 0, target := none
+  else:
+   if target's road no longer fits:
+    target := none
+   if target = none:
+    target := start of the fitting road closest to current by air
+   if target = none:                       // nothing fits
+    if salt = Q: stop                      // remaining roads longer than Q
+    drive home greedily
+    current := depot, salt := Q, steps := 0
+   else:
+    steps := steps + 1
+    if steps > number of nodes:           // going in circles
+     if Dijkstra reaches target: current := target
+     else: mark target's road unreachable
+     steps := 0, target := none
+    else:
+     r := road at current whose far end is closest to target by air
+     (no U-turn unless dead end)
+     drive r, current := far end of r
+ drive home greedily
+*/
 
 
 // Evaluate algorithms and print the results
@@ -405,4 +376,162 @@ road_t **dijkstra_roads(node_t *nodes[], u64 nodes_size, node_t *start_node, nod
 
   free(dijkstra_nodes);
   return dijkstra_roads;
+}
+
+
+// basic greedy algorithm
+
+// Class 1, not salted and short enough for the salt left, with a 0.001 m buffer because doubles are not exact
+static int fits(road_t *r, double salt) {
+  return r->prio == 1 && r->is_salted == 0 && r->length <= salt + 0.001;
+}
+
+// The node at the other end of road r
+static node_t *other_end(node_t *nodes[], u64 n, node_t *here, road_t *r) {
+  return *opposite_node(nodes, n, *here, *r);
+}
+
+// Shortest way from a to b with dijkstra, adds the length to total, returns 0 if no way exists
+static int drive(node_t *nodes[], u64 n, node_t *a, node_t *b, double *total) {
+  if (a == b) {
+    return 1;
+  }
+  u64 size = 0;
+  node_t **path = dijkstra(nodes, n, a, b, &size);
+  if (path == NULL) {
+    return 0;
+  }
+  for (u64 i = 1; i < size; i++) {
+    *total += node_distance(*path[i - 1], *path[i]);
+  }
+  free(path);
+  return 1;
+}
+
+// Greedy rule of the algorithm, moves one road towards the target node
+// by choosing the road whose end node is closest to the target by air
+static node_t *step(node_t *nodes[], u64 n, node_t *here, node_t *target, road_t **came, double *total) {
+  road_t *best_road = NULL;
+  double best = INFINITY;
+  for (u64 k = 0; k < here->amountOfConnects; k++) {
+    road_t *c = here->connects[k];
+    if (c == *came && here->amountOfConnects > 1) {
+      continue;  // only turn back at a dead end
+    }
+    double d = node_distance(*other_end(nodes, n, here, c), *target);
+    if (d < best) {
+      best = d;
+      best_road = c;
+    }
+  }
+  *total += best_road->length;
+  *came = best_road;
+  return other_end(nodes, n, here, best_road);
+}
+
+//greedy back to depot, use dijkstra if stuck after n steps
+static void drive_home(node_t *nodes[], u64 n, node_t *here, node_t *depot, double *total) {
+  road_t *came = NULL;
+  for (u64 steps = 0; here != depot; steps++) {
+    if (steps > n) {
+      drive(nodes, n, here, depot, total);
+      return;
+    }
+    here = step(nodes, n, here, depot, &came, total);
+  }
+}
+
+double basic_greedy(node_t *nodes[], u64 n, road_t *roads[], u64 rn, node_t *depot, double Q) {
+  double total = 0;
+  u64 left = 0;  // class 1 roads still to salt
+  for (u64 i = 0; i < rn; i++) {
+    roads[i]->is_salted = 0;
+    if (roads[i]->prio == 1) {
+      left++;
+    }
+  }
+  node_t *here = depot;
+  road_t *came = NULL;  // road we came from, so we do not turn back on it
+  double salt = Q;
+  u64 steps = 0;  // steps since we last salted
+  node_t *target = NULL;   // node we drive towards, kept until reached
+  road_t *target_road = NULL;  // road to salt next
+  //printf("class 1 roads to salt: %llu\n", (unsigned long long)left); // progress print
+  while (left > 0) {
+    // 1. If a fitting road touches this node salt it
+    road_t *r = NULL;
+    for (u64 k = 0; k < here->amountOfConnects; k++) {
+      if (fits(here->connects[k], salt)) {
+        r = here->connects[k];
+      }
+    }
+    if (r) {
+      r->is_salted = 1;
+      salt -= r->length;
+      total += r->length;
+      here = other_end(nodes, n, here, r);
+      came = r;
+      steps = 0;
+      target = NULL; // reset target for a new search
+      left--;
+      //if (left % 100 == 0) {                      // progress print
+      //  printf("roads left: %llu\n", (unsigned long long)left);
+      //}
+      continue;
+    }
+
+    // 2. Target is the start of the fitting road closest by air
+    if (target_road != NULL && !fits(target_road, salt)) {
+    }
+    if (target == NULL) {  // search only when we have no target
+      double best = INFINITY;
+      for (u64 i = 0; i < rn; i++) {
+        if (!fits(roads[i], salt)) {
+          continue;
+        }
+        node_t *a = *node_from_id(nodes, n, roads[i]->nodeIds[0]);
+        double d = node_distance(*here, *a);
+        if (d < best) {
+          best = d;
+          target = a;
+          target_road = roads[i];
+        }
+      }
+    }
+
+    // 3. If nothing fits drive home and refill
+    if (target == NULL) {
+      if (salt == Q) {
+        break;  // roads left are longer than a full load
+      }
+      drive_home(nodes, n, here, depot, &total);
+      here = depot;
+      salt = Q;
+      came = NULL;
+      steps = 0;
+      continue;
+    }
+
+    // Stuck after n steps (n = number of nodes), dijkstra to the target or skip if unreachable
+    steps++;
+    if (steps > n) {
+     // printf("stuck, using dijkstra\n");    // progress print
+      if (!drive(nodes, n, here, target, &total)) {
+        target_road->is_salted = 2;  // 2 means unreachable so skip it
+        left--;
+      } else {
+        here = target;
+      }
+      steps = 0;
+      came = NULL;
+      target = NULL; // pick a new target after dijkstra
+      continue;
+    }
+
+    // One greedy step at a time from the current position towards the target
+    here = step(nodes, n, here, target, &came, &total);
+  }
+
+  drive_home(nodes, n, here, depot, &total);  // all done so drive home
+  return total;
 }

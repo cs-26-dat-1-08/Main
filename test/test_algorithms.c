@@ -321,6 +321,56 @@ TEST_CASE(test_salting_route,
     }
 )
 
+TEST_CASE(test_basic_greedy,
+    static node_t *nodes[MAXNODES];
+    static road_t *roads[MAXROADS];
+    for(int i = 0; i < MAXNODES; ++i){
+        nodes[i] = calloc(1, sizeof(node_t));
+        if (nodes[i] == NULL) { fprintf(stderr, "Out of memory: node %d\n", i); return 1; }
+        nodes[i]->connects = calloc(MAX_ROADS_IN_NODE, sizeof(road_t*));
+        if (nodes[i]->connects == NULL) { fprintf(stderr, "Out of memory: connects %d\n", i); return 1; }
+    }
+
+    for(int i = 0; i < MAXROADS; ++i){
+        roads[i] = calloc(1, sizeof(road_t));
+        if (roads[i] == NULL) { fprintf(stderr, "Out of memory: road %d\n", i); return 1; }
+        roads[i]->nodeIds = calloc(MAX_NODES_IN_ROAD, sizeof(nid_t));
+        if (roads[i]->nodeIds == NULL) { fprintf(stderr, "Out of memory: nodeIds %d\n", i); return 1; }
+    }
+
+    u64 nodes_size = 0;
+    u64 roads_size = 0;
+
+    char filename[] = "../../tiny.osm";
+    setup(nodes, &nodes_size, roads, &roads_size, filename);
+
+    node_t **depot_node = node_from_id(nodes, nodes_size, 1);
+
+    double Q = 2000;
+    double total = basic_greedy(nodes, nodes_size, roads, roads_size, *depot_node, Q);
+
+    // count class 1 roads that got salted
+    int salted = 0;
+    for (u64 i = 0; i < roads_size; i++) {
+        if (roads[i]->prio == 1 && roads[i]->is_salted == 1) {
+            salted++;
+        }
+    }
+
+    CHECK_EQ_INT(5643, (int)total);   // total meters driven
+    CHECK_EQ_INT(6, salted);          // all class 1 roads salted
+    CHECK(total >= 2327.8, "below lower bound");    // fails if route is shorter than total class 1 length, then a bug
+    CHECK_EQ_INT(0, (int)basic_greedy(nodes, nodes_size, roads, roads_size, *depot_node, 0));   // Q=0, nothing fits, stops
+
+    for(int i = 0; i < MAXNODES; ++i){
+        free(nodes[i]->connects);
+        free(nodes[i]);
+    }
+    for(int i = 0; i < MAXROADS; ++i){
+        free(roads[i]->nodeIds);
+        free(roads[i]);
+    }
+)
 /* Registrér hver test case i MAIN_RUN_TESTS */
 MAIN_RUN_TESTS(
     test_is_subset_roads,
@@ -329,4 +379,5 @@ MAIN_RUN_TESTS(
     test_add_dijkstra_route,
     test_add_priority_roads,
     test_salting_route,
+    test_basic_greedy,
 )

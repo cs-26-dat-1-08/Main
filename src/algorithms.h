@@ -113,3 +113,18 @@ node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *e
  * @return *road_t[] road_t-array of malloc'ed pointers to roads.
  */
 road_t **dijkstra_roads(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size);
+
+/*
+ * Basic greedy algorithm, only sees the roads at the current node.
+ * is_salted on each road: 0 = not salted, 1 = salted, 2 = unreachable.
+ * Uses dijkstra only when stuck after n steps.
+ *
+ * @param[in] *node_t[] all nodes.
+ * @param[in] u64 number of nodes.
+ * @param[in,out] *road_t[] all roads, only the is_salted field is changed.
+ * @param[in] u64 number of roads.
+ * @param[in] *node_t depot, start, refill and end.
+ * @param[in] double Q, salt capacity in meters of road.
+ * @return double total meters driven.
+ */
+double basic_greedy(node_t *nodes[], u64 n, road_t *roads[], u64 rn, node_t *depot, double Q);

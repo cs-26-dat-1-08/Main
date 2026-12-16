@@ -86,19 +86,37 @@ int main(int arga, char** argb){
   double max_salt = 200000.0;
   road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
-  fprintf(stderr, "Total route size: %lu\n", route_size);
-  for (int i = 0; i < route_size; i++) {
-    fprintf(stderr, "%lu, ", route[i]->id);
-  }
-  fprintf(stderr,"\n");
+  //fprintf(stderr, "Total route size: %lu\n", route_size);
+  //for (int i = 0; i < route_size; i++) {
+  //  fprintf(stderr, "%lu, ", route[i]->id);
+  //}
+  //fprintf(stderr,"\n");
   
-  /* TODO: basic greedy algo */
+  /* Basic greedy algorithm */
+  double Q = 86000;  // salt capacity in meters of road
+  double total = basic_greedy(nodes, nodes_size, roads, roads_size, *depot_node, Q);
+  int class1 = 0;
+  int salted = 0;
+  double class1_length = 0;
+  for (u64 i = 0; i < roads_size; i++) {
+    if (roads[i]->prio == 1) {
+      class1++;
+      class1_length += roads[i]->length;
+      if (roads[i]->is_salted == 1) {
+        salted++;
+      }
+    }
+  }
+  printf("class 1 roads salted: %d of %d\n", salted, class1);
+  printf("class 1 total length: %.1f m\n", class1_length);
+  printf("total deadheading:    %.1f m\n", total - class1_length);
+  printf("total route length:   %.1f m\n", total);
 
   /* TODO: compare algorithms */
 
   /* Visualises the nodes */
   // visualise_nodes(nodes, MAXNODES);
-  visualise_roads(nodes, MAXNODES, route, route_size);
+  visualise_roads(nodes, nodes_size, route, route_size);
 
   
 
