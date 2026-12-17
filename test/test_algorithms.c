@@ -240,10 +240,10 @@ TEST_CASE(test_salting_route,
 
     u64 route_size;
     node_t **depot_node = node_from_id(nodes, nodes_size, 8);
-    double max_salt = 2000.0;
+    double max_salt = 3000.0;
     road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
-    CHECK_EQ_INT(15, (int)route_size);
+    CHECK_EQ_INT(14, (int)route_size);
     CHECK_EQ_INT(5, (int)route[0]->id);
     CHECK_EQ_INT(3, (int)route[1]->id);
     CHECK_EQ_INT(6, (int)route[2]->id);
@@ -253,12 +253,11 @@ TEST_CASE(test_salting_route,
     CHECK_EQ_INT(7, (int)route[6]->id);
     CHECK_EQ_INT(1, (int)route[7]->id);
     CHECK_EQ_INT(1, (int)route[8]->id);
-    CHECK_EQ_INT(7, (int)route[9]->id);
-    CHECK_EQ_INT(9, (int)route[10]->id);
-    CHECK_EQ_INT(4, (int)route[11]->id);
-    CHECK_EQ_INT(8, (int)route[12]->id);
-    CHECK_EQ_INT(6, (int)route[13]->id);
-    CHECK_EQ_INT(10, (int)route[14]->id);
+    CHECK_EQ_INT(2, (int)route[9]->id);
+    CHECK_EQ_INT(4, (int)route[10]->id);
+    CHECK_EQ_INT(9, (int)route[11]->id);
+    CHECK_EQ_INT(6, (int)route[12]->id);
+    CHECK_EQ_INT(10, (int)route[13]->id);
 
     free(route);
 
@@ -298,24 +297,24 @@ TEST_CASE(test_basic_greedy,
 
     u64 route_size;
     node_t **depot_node = node_from_id(nodes, nodes_size, 8);
-    double max_salt = 2000.0;
+    double max_salt = 3000.0;
     road_t **route = basic_greedy(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
     CHECK_EQ_INT(16, (int)route_size);
     CHECK_EQ_INT(5, (int)route[0]->id);
     CHECK_EQ_INT(3, (int)route[1]->id);
     CHECK_EQ_INT(6, (int)route[2]->id);
-    CHECK_EQ_INT(10, (int)route[3]->id);
-    CHECK_EQ_INT(5, (int)route[4]->id);
-    CHECK_EQ_INT(3, (int)route[5]->id);
-    CHECK_EQ_INT(7, (int)route[6]->id);
-    CHECK_EQ_INT(1, (int)route[7]->id);
-    CHECK_EQ_INT(1, (int)route[8]->id);
-    CHECK_EQ_INT(7, (int)route[9]->id);
-    CHECK_EQ_INT(9, (int)route[10]->id);
-    CHECK_EQ_INT(4, (int)route[11]->id);
-    CHECK_EQ_INT(4, (int)route[12]->id);
-    CHECK_EQ_INT(9, (int)route[13]->id);
+    CHECK_EQ_INT(6, (int)route[3]->id);
+    CHECK_EQ_INT(7, (int)route[4]->id);
+    CHECK_EQ_INT(1, (int)route[5]->id);
+    CHECK_EQ_INT(1, (int)route[6]->id);
+    CHECK_EQ_INT(7, (int)route[7]->id);
+    CHECK_EQ_INT(9, (int)route[8]->id);
+    CHECK_EQ_INT(4, (int)route[9]->id);
+    CHECK_EQ_INT(4, (int)route[10]->id);
+    CHECK_EQ_INT(9, (int)route[11]->id);
+    CHECK_EQ_INT(3, (int)route[12]->id);
+    CHECK_EQ_INT(3, (int)route[13]->id);
     CHECK_EQ_INT(6, (int)route[14]->id);
     CHECK_EQ_INT(10, (int)route[15]->id);
 
