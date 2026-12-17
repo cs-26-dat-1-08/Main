@@ -317,7 +317,7 @@ TEST_CASE(test_basic_greedy,
         nodes[i]->connects = calloc(MAX_ROADS_IN_NODE, sizeof(road_t*));
         if (nodes[i]->connects == NULL) { fprintf(stderr, "Out of memory: connects %d\n", i); return 1; }
     }
-
+    
     for(int i = 0; i < MAXROADS; ++i){
         roads[i] = calloc(1, sizeof(road_t));
         if (roads[i] == NULL) { fprintf(stderr, "Out of memory: road %d\n", i); return 1; }
@@ -327,27 +327,35 @@ TEST_CASE(test_basic_greedy,
 
     u64 nodes_size = 0;
     u64 roads_size = 0;
+    
+    char filepath[256] = TEST_RESOURCE_DIR;
+    strcat(filepath, "/tiny.osm");
+    setup(nodes, &nodes_size, roads, &roads_size, filepath);
 
-    char filename[] = "../../tiny.osm";
-    setup(nodes, &nodes_size, roads, &roads_size, filename);
+    u64 route_size;
+    node_t **depot_node = node_from_id(nodes, nodes_size, 8);
+    double max_salt = 2000.0;
+    road_t **route = basic_greedy(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
-    node_t **depot_node = node_from_id(nodes, nodes_size, 1);
+    CHECK_EQ_INT(16, (int)route_size);
+    CHECK_EQ_INT(5, (int)route[0]->id);
+    CHECK_EQ_INT(3, (int)route[1]->id);
+    CHECK_EQ_INT(6, (int)route[2]->id);
+    CHECK_EQ_INT(10, (int)route[3]->id);
+    CHECK_EQ_INT(5, (int)route[4]->id);
+    CHECK_EQ_INT(3, (int)route[5]->id);
+    CHECK_EQ_INT(7, (int)route[6]->id);
+    CHECK_EQ_INT(1, (int)route[7]->id);
+    CHECK_EQ_INT(1, (int)route[8]->id);
+    CHECK_EQ_INT(7, (int)route[9]->id);
+    CHECK_EQ_INT(9, (int)route[10]->id);
+    CHECK_EQ_INT(4, (int)route[11]->id);
+    CHECK_EQ_INT(4, (int)route[12]->id);
+    CHECK_EQ_INT(9, (int)route[13]->id);
+    CHECK_EQ_INT(6, (int)route[14]->id);
+    CHECK_EQ_INT(10, (int)route[15]->id);
 
-    double Q = 2000;
-    double total = basic_greedy(nodes, nodes_size, roads, roads_size, *depot_node, Q);
-
-    // count class 1 roads that got salted
-    int salted = 0;
-    for (u64 i = 0; i < roads_size; i++) {
-        if (roads[i]->prio == 1 && roads[i]->is_salted == 1) {
-            salted++;
-        }
-    }
-
-    CHECK_EQ_INT(5643, (int)total);   // total meters driven
-    CHECK_EQ_INT(6, salted);          // all class 1 roads salted
-    CHECK(total >= 2327.8, "below lower bound");    // fails if route is shorter than total class 1 length, then a bug
-    CHECK_EQ_INT(0, (int)basic_greedy(nodes, nodes_size, roads, roads_size, *depot_node, 0));   // Q=0, nothing fits, stops
+    free(route);
 
     for(int i = 0; i < MAXNODES; ++i){
         free(nodes[i]->connects);
@@ -358,6 +366,7 @@ TEST_CASE(test_basic_greedy,
         free(roads[i]);
     }
 )
+
 /* Registrér hver test case i MAIN_RUN_TESTS */
 MAIN_RUN_TESTS(
     test_is_subset_roads,

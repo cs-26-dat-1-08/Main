@@ -115,16 +115,18 @@ node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *e
 road_t **dijkstra_roads(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size);
 
 /*
- * Basic greedy algorithm, only sees the roads at the current node.
- * is_salted on each road: 0 = not salted, 1 = salted, 2 = unreachable.
- * Uses dijkstra only when stuck after n steps.
+ * Returns a pointer-array of roads in the order of a salting route
+ * covering all roads that have the given priorities.
+ * Uses only a basic greedy approach.
  *
- * @param[in] *node_t[] all nodes.
- * @param[in] u64 number of nodes.
- * @param[in,out] *road_t[] all roads, only the is_salted field is changed.
- * @param[in] u64 number of roads.
- * @param[in] *node_t depot, start, refill and end.
- * @param[in] double Q, salt capacity in meters of road.
- * @return double total meters driven.
+ * @param[in] *node_t[] node_t-array of pre-malloc'ed pointers to nodes.
+ * @param[in] u64 size of the node_t-array.
+ * @param[in] *road_t[] road_t-array of pre-malloc'ed pointers to roads.
+ * @param[in] u64 size of the road_t-array.
+ * @param[in] u8 priority of roads to salt.
+ * @param[in] node_t pointer to node with salt depot (also used as starting point).
+ * @param[in] double max salt capacity of salting vehicle.
+ * @param[out] u64 size of returned route array.
+ * @return *road_t[] road_t-array of malloc'ed pointers to roads.
  */
-double basic_greedy(node_t *nodes[], u64 n, road_t *roads[], u64 rn, node_t *depot, double Q);
+road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, double max_salt, u64 *route_size);

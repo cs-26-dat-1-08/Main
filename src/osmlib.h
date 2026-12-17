@@ -57,7 +57,7 @@ typedef struct node {
  */
 typedef struct road {
   nid_t id;
-  u8 is_salted, dijkstra;
+  u8 traversal_count, dijkstra;
   i64 score;
   u8 prio;
   u64 nodeAmount;

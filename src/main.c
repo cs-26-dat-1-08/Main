@@ -30,7 +30,7 @@
 
 #define MAXNODES 2000000 /* In dataset: 1609300 */
 #define MAXROADS 200000 /* In dataset: 32832 (With some filtering), becomes 159638 (after split) */
-#define MAX_SALT 200000.0
+#define MAX_SALT 100000.0
 
 int main(int arga, char** argb){
   /*
@@ -81,23 +81,31 @@ int main(int arga, char** argb){
   /* Setting up the structs, check osmlib.c/h */  
   setup(nodes, &nodes_size, roads, &roads_size, argb[1]);
 
+  // /* Print road lengths from data */
+  road_t *prio1_roads[roads_size];
+  u64 prio1_roads_size = 0;
+  add_priority_roads(roads, roads_size, prio1_roads, &prio1_roads_size, 1);
+  double roads_length = total_length(roads,roads_size);
+  double prio1_roads_length = total_length(prio1_roads, prio1_roads_size);
+  
+  fprintf(stdout, "Aalborg municipality road count: %lu, total length: %.2lf\n", roads_size, roads_length);
+  fprintf(stdout, "All priority 1 total road count: %lu, total length: %.2lf\n", prio1_roads_size, prio1_roads_length);
+  
   /* Run algorithms */
   node_t **depot_node = node_from_id(nodes, nodes_size, (u64)atoll(argb[2]));
   
   u64 heuristic_route_size;
   road_t **heuristic_route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, MAX_SALT, &heuristic_route_size);
 
-  /* TODO: basic greedy algo */
-  // u64 greedy_route_size = 
-  // road_t **greedy_route = 
+  u64 greedy_route_size;
+  road_t **greedy_route = basic_greedy(nodes, nodes_size, roads, roads_size, 1, *depot_node, MAX_SALT, &greedy_route_size);
 
   /* Compare algorithms */
   double heuristic_route_length = total_length(heuristic_route, heuristic_route_size);
-  // double greedy_route_length = total_length(greedy_route, greedy_route_size);
-  double greedy_route_length = 1821903.0; // temp value
+  double greedy_route_length = total_length(greedy_route, greedy_route_size);
 
-  fprintf(stdout, "Heuristic algorithm route total length: %.2lf (%.2lf%% of greedy)\n", heuristic_route_length, (heuristic_route_length/greedy_route_length)*100);
-  fprintf(stdout, "Basic greedy algorithm route total length: %.2lf (%.2lf%% of heuristic)\n", greedy_route_length, (greedy_route_length/heuristic_route_length)*100);
+  fprintf(stdout, "Heuristic algorithm road count: %lu, total length: %.2lf (%.2lf%% of greedy)\n", heuristic_route_size, heuristic_route_length, (heuristic_route_length/greedy_route_length)*100);
+  fprintf(stdout, "Basic greedy algorithm road count: %lu, total length: %.2lf (%.2lf%% of heuristic)\n", greedy_route_size, greedy_route_length, (greedy_route_length/heuristic_route_length)*100);
 
   /* Visualises the nodes */
   // visualise_nodes(nodes, nodes_size);
@@ -116,6 +124,7 @@ int main(int arga, char** argb){
   }
 
   free(heuristic_route);
+  free(greedy_route);
   
   return 0;
 }
