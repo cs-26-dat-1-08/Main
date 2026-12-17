@@ -29,12 +29,21 @@
 #include "algorithms.h"
 
 #define MAXROADS 2000000
-#define MIN_SALT_MULT 0.1
-#define PRIO_SCORE_MULT 50
+#define SALT_COST_MULT 1
+
+// salting_route constants
+#define MIN_SALT_MULT 0.15
+#define PRIO_SCORE_MULT 25
 #define TRAVERSAL_SCORE_MULT 100
 #define DIJKSTRA_SCORE_MULT 10000
-#define DISTANCE_SCORE_MULT 0.02
-#define SALT_COST_MULT 1
+
+// basic_greedy constants
+#define GREEDY_MIN_SALT_MULT 0.40
+#define GREEDY_PRIO_SCORE_MULT 60
+#define GREEDY_TRAVERSAL_SCORE_MULT 24
+#define GREEDY_DISTANCE_SCORE_MULT 0.019
+
+
 
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road) {
   nid_t start_node_id = road.nodeIds[0];
@@ -347,7 +356,7 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
   // start at depot node
   node_t *current_node = depot_node;
   double current_salt = max_salt;
-  double minimum_salt = max_salt*MIN_SALT_MULT;
+  double minimum_salt = max_salt*GREEDY_MIN_SALT_MULT;
   
   u64 explored_roads_size = 0;
   road_t **explored_roads = calloc(MAXROADS, sizeof(road_t*));
@@ -411,9 +420,9 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
       if (target_node != NULL)
         distance = node_distance(*comp_road_opposite_node, *target_node);
       
-      comp_road->score = - (comp_road->prio - priority) * PRIO_SCORE_MULT
-                         - comp_road->traversal_count * TRAVERSAL_SCORE_MULT
-                         - distance * DISTANCE_SCORE_MULT;
+      comp_road->score = - (comp_road->prio - priority) * GREEDY_PRIO_SCORE_MULT
+                         - comp_road->traversal_count * GREEDY_TRAVERSAL_SCORE_MULT
+                         - distance * GREEDY_DISTANCE_SCORE_MULT;
       if (comp_road->score > best_score) {
         best_score = comp_road->score;
         next_road = comp_road;

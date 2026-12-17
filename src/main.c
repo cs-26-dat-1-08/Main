@@ -89,8 +89,8 @@ int main(int arga, char** argb){
   double roads_length = total_length(roads,roads_size);
   double prio_roads_length = total_length(prio_roads, prio_roads_size);
   
-  fprintf(stdout, "Aalborg municipality road count: %lu, total length: %.2lf\n", roads_size, roads_length);
-  fprintf(stdout, "All priority 1 total road count: %lu, total length: %.2lf\n", prio_roads_size, prio_roads_length);
+  fprintf(stdout, "  Aalborg municipality road count: %7lu, total length: %12.2lf\n", roads_size, roads_length);
+  fprintf(stdout, "  All priority 1 total road count: %7lu, total length: %12.2lf\n", prio_roads_size, prio_roads_length);
   
   /* Run algorithms */
   node_t **depot_node = node_from_id(nodes, nodes_size, (u64)atoll(argb[2]));
@@ -105,8 +105,8 @@ int main(int arga, char** argb){
   double heuristic_route_length = total_length(heuristic_route, heuristic_route_size);
   double greedy_route_length = total_length(greedy_route, greedy_route_size);
 
-  fprintf(stdout, "Heuristic algorithm road count: %lu, total length: %.2lf (%.2lf%% of greedy)\n", heuristic_route_size, heuristic_route_length, (heuristic_route_length/greedy_route_length)*100);
-  fprintf(stdout, "Basic greedy algorithm road count: %lu, total length: %.2lf (%.2lf%% of heuristic)\n", greedy_route_size, greedy_route_length, (greedy_route_length/heuristic_route_length)*100);
+  fprintf(stdout, "   Heuristic algorithm road count: %7lu, total length: %12.2lf (%8.2lf%% of greedy)\n", heuristic_route_size, heuristic_route_length, (heuristic_route_length/greedy_route_length)*100);
+  fprintf(stdout, "Basic greedy algorithm road count: %7lu, total length: %12.2lf (%8.2lf%% of heuristic)\n", greedy_route_size, greedy_route_length, (greedy_route_length/heuristic_route_length)*100);
 
   /* Visualisation */
   road_set_t all_roads = {.roads = roads, .roads_size = roads_size, .color = LIGHTGRAY};
