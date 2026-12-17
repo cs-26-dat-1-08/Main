@@ -30,6 +30,7 @@
 
 #define MAXNODES 2000000 /* In dataset: 1609300 */
 #define MAXROADS 200000 /* In dataset: 32832 (With some filtering), becomes 159638 (after split) */
+#define MAX_SALT 200000.0
 
 int main(int arga, char** argb){
   /*
@@ -82,10 +83,9 @@ int main(int arga, char** argb){
 
   /* Run algorithms */
   node_t **depot_node = node_from_id(nodes, nodes_size, (u64)atoll(argb[2]));
-  double max_salt = 200000.0;
   
   u64 heuristic_route_size;
-  road_t **heuristic_route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &heuristic_route_size);
+  road_t **heuristic_route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, MAX_SALT, &heuristic_route_size);
 
   /* TODO: basic greedy algo */
   // u64 greedy_route_size = 

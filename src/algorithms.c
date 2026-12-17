@@ -27,7 +27,6 @@
 #include <stdbool.h>
 #include <float.h>
 #include "algorithms.h"
-#include "osmlib.h"
 
 #define MAX_SALT 2000000.0
 #define MIN_SALT_MULT 0.1
