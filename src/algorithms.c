@@ -36,30 +36,6 @@
 #define DISTANCE_SCORE_MULT 0.02
 #define SALT_COST_MULT 1
 
-int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
-  int is_subset = 1;
-  
-  // the road array is not guaranteed to be sorted, so a copy is made to avoid changing the order
-  road_t **sorted_roads = (road_t**)calloc(size,sizeof(road_t*));
-  for (int i = 0; i < size; i++) {
-    sorted_roads[i] = roads[i];
-  }
-  qsort(sorted_roads, size, sizeof(sorted_roads[0]), compareRoads);
-
-  // iterate through each road in subset_roads
-  for (int i = 0; i < subset_size; ++i) {
-    // Try to binary search for the ID in the subset_road in the roads.
-    road_t **hi = bsearch(&subset_roads[i], sorted_roads, size, sizeof(sorted_roads[0]), compareRoads);
-    // If it could not find one, it is not a subset.
-    if(hi == NULL) is_subset = 0;
-  }
-
-  free(sorted_roads);
-  
-  // As it is not not a subset it must be a subset.
-  return is_subset;
-}
-
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road) {
   nid_t start_node_id = road.nodeIds[0];
   nid_t end_node_id = road.nodeIds[road.nodeAmount-1];
