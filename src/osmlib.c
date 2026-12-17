@@ -193,7 +193,7 @@ void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, c
   // Filtrerer yderligere nodes ud baseret på om de har en connection til en eller flere roads.
   // Dermed undgår vi urelaterede ting som lygtepæle i datasættet.
   uint count = 0;
-  for (uint i = 0, j = 0; i < nodeindex; ++i){
+  for (uint i = 0; i < nodeindex; ++i){
     if(nodes[i]->amountOfConnects > 0) {
       // we have to switch nodes[i] and nodes[count] as simply overriding one would
       // mean multiple pointers to the same node, resulting in double frees in main.
