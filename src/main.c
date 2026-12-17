@@ -26,6 +26,7 @@
 
 #include "osmlib.h"
 #include "algorithms.h"
+#include "raylib.h"
 #include "visualisor.h"
 
 #define MAXNODES 2000000 /* In dataset: 1609300 */
@@ -81,15 +82,15 @@ int main(int arga, char** argb){
   /* Setting up the structs, check osmlib.c/h */  
   setup(nodes, &nodes_size, roads, &roads_size, argb[1]);
 
-  // /* Print road lengths from data */
-  road_t *prio1_roads[roads_size];
-  u64 prio1_roads_size = 0;
-  add_priority_roads(roads, roads_size, prio1_roads, &prio1_roads_size, 1);
+  /* Print road lengths from data */
+  road_t *prio_roads[roads_size];
+  u64 prio_roads_size = 0;
+  add_priority_roads(roads, roads_size, prio_roads, &prio_roads_size, 1);
   double roads_length = total_length(roads,roads_size);
-  double prio1_roads_length = total_length(prio1_roads, prio1_roads_size);
+  double prio_roads_length = total_length(prio_roads, prio_roads_size);
   
   fprintf(stdout, "Aalborg municipality road count: %lu, total length: %.2lf\n", roads_size, roads_length);
-  fprintf(stdout, "All priority 1 total road count: %lu, total length: %.2lf\n", prio1_roads_size, prio1_roads_length);
+  fprintf(stdout, "All priority 1 total road count: %lu, total length: %.2lf\n", prio_roads_size, prio_roads_length);
   
   /* Run algorithms */
   node_t **depot_node = node_from_id(nodes, nodes_size, (u64)atoll(argb[2]));
@@ -107,9 +108,26 @@ int main(int arga, char** argb){
   fprintf(stdout, "Heuristic algorithm road count: %lu, total length: %.2lf (%.2lf%% of greedy)\n", heuristic_route_size, heuristic_route_length, (heuristic_route_length/greedy_route_length)*100);
   fprintf(stdout, "Basic greedy algorithm road count: %lu, total length: %.2lf (%.2lf%% of heuristic)\n", greedy_route_size, greedy_route_length, (greedy_route_length/heuristic_route_length)*100);
 
-  /* Visualises the nodes */
-  // visualise_nodes(nodes, nodes_size);
-  visualise_roads(nodes, nodes_size, heuristic_route, heuristic_route_size);
+  /* Visualisation */
+  road_set_t all_roads = {.roads = roads, .roads_size = roads_size, .color = LIGHTGRAY};
+  road_set_t all_prio_roads = {.roads = prio_roads, .roads_size = prio_roads_size, .color = BLACK};
+  road_set_t greedy_roads = {.roads = greedy_route, .roads_size = greedy_route_size, .color = RED};
+  road_set_t heuristic_roads = {.roads = heuristic_route, .roads_size = heuristic_route_size, .color = DARKBLUE};
+
+  // show maps
+  visualise_nodes(nodes, nodes_size);
+  visualise_roads(nodes, nodes_size, 2, all_roads, all_prio_roads);
+
+  // show routes (low alpha to show deadheading)
+  greedy_roads.color.a = 40;
+  heuristic_roads.color.a = 40;
+  visualise_roads(nodes, nodes_size, 2, all_roads, greedy_roads);
+  visualise_roads(nodes, nodes_size, 2, all_roads, heuristic_roads);
+  
+  // comparison with both routes
+  greedy_roads.color.a = 255;
+  heuristic_roads.color.a = 255;
+  visualise_roads(nodes, nodes_size, 3, all_roads, greedy_roads, heuristic_roads);
 
   
 
