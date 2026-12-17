@@ -28,11 +28,12 @@
 #include <float.h>
 #include "algorithms.h"
 
-#define MAX_SALT 2000000.0
+#define MAXROADS 2000000
 #define MIN_SALT_MULT 0.1
 #define PRIO_SCORE_MULT 50
-#define SALTED_SCORE_MULT 100
+#define TRAVERSAL_SCORE_MULT 100
 #define DIJKSTRA_SCORE_MULT 10000
+#define DISTANCE_SCORE_MULT 0.01
 #define SALT_COST_MULT 1
 
 int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
@@ -112,11 +113,11 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
   double minimum_salt = max_salt*MIN_SALT_MULT;
   
   u64 explored_roads_size = 0;
-  road_t **explored_roads = (road_t**)calloc(roads_size, sizeof(road_t));
+  road_t **explored_roads = calloc(MAXROADS, sizeof(road_t*));
   if (explored_roads == NULL) { fprintf(stderr, "Out of memory.\n"); exit(EXIT_FAILURE); }
 
   u64 target_roads_size = 0;
-  road_t **target_roads = (road_t**)calloc(roads_size, sizeof(road_t));
+  road_t **target_roads = calloc(roads_size, sizeof(road_t*));
   if (target_roads == NULL) { fprintf(stderr, "Out of memory.\n"); exit(EXIT_FAILURE); }
 
   // set target_roads to roads with priority
@@ -124,13 +125,13 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
 
   u64 dijkstra_count = 0;
 
-  // while target_roads have not been salted or not at depot node
-  while ( target_roads_size != 0 || current_node->id != depot_node->id )  {
+  // repeat until no target roads left and at depot node
+  while ( !(target_roads_size == 0 && current_node->id == depot_node->id) )  {
 
     // only add new dijkstra route if not already on one
     if (dijkstra_count == 0) {
-      // add route to depot if salt is low
-      if (current_salt < minimum_salt) {
+      // add route to depot if salt is low or no target roads left
+      if (current_salt < minimum_salt || target_roads_size == 0) {
         add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
       }
 
@@ -166,16 +167,16 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
 
     // calculate scores and pick road with highest score
     i64 best_score = -1000000;
-    road_t *current_road;
+    road_t *comp_road;
     road_t* next_road;
     for (int i = 0; i < current_node->amountOfConnects; i++) {
-      current_road = current_node->connects[i];
-      current_road->score = - (current_road->prio - priority) * PRIO_SCORE_MULT
-                            - current_road->is_salted * SALTED_SCORE_MULT
-                            + current_road->dijkstra * DIJKSTRA_SCORE_MULT;
-      if (current_road->score > best_score) {
-        best_score = current_road->score;
-        next_road = current_road;
+      comp_road = current_node->connects[i];
+      comp_road->score = - (comp_road->prio - priority) * PRIO_SCORE_MULT
+                         - comp_road->traversal_count * TRAVERSAL_SCORE_MULT
+                         + comp_road->dijkstra * DIJKSTRA_SCORE_MULT;
+      if (comp_road->score > best_score) {
+        best_score = comp_road->score;
+        next_road = comp_road;
       }
     }
 
@@ -184,7 +185,7 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
     
     // move to next node
     next_road->dijkstra = 0;
-    next_road->is_salted += 1;
+    next_road->traversal_count += 1;
     current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
     
     if (dijkstra_count > 0) dijkstra_count--;
@@ -213,14 +214,9 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
       }
     }
 
-    // route back to depot if done
-    if (target_roads_size == 0) {
-      add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
-    }
-
     // refill salt if at depot
     if (current_node->id == depot_node->id) {
-      current_salt = MAX_SALT;
+      current_salt = max_salt;
     }
 
   }
@@ -228,70 +224,14 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
   free(target_roads);
 
   *route_size = explored_roads_size;
+
+  // reset traversal count
+  for (u64 i = 0; i < explored_roads_size; i++) {
+    explored_roads[i]->traversal_count = 0;
+  }
+
   return explored_roads;
 }
-
-/**
-
-
- * Compare two greedy algorithms on the same map, for each salt capacity Q.
- * Both: salt only class 1 roads that fit the salt left, drive home by
- * Dijkstra to refill when nothing fits, and when everything is salted.
- *
- * Heuristic: Dijkstra finds the nearest fitting road by driving distance.
- * Naive:     salts a touching road if one fits otherwise drives one road at a
- *            time towards the nearest fitting road by air distance (coordinates)
- *            and use Dijkstra once if it drives in a loop.
-
- SETUP
-//mark class 1 roads that are unreachable or longer than Q as skipped
-current := depot
-salt := Q
-trips := 1
-
-HEURISTIC USES DIJKSTRA
-while unsalted class 1 roads remain:
- t := Dijkstra(current): nearest node touching a road that fits
- if no t:
-  drive home by Dijkstra
-  current := depot
-  salt := Q
-  trips := trips + 1
- else:
-  drive to t
-  salt that road
-  current := other end of that road
-  drive home by Dijkstra
-
-NAIVE (BASIC GREEDY)
-while unsalted class 1 roads remain:
- if a road that fits touches current:
-  salt it
-  current := other end of that road
-  target := none
- else:
-  if target = none:
-   target := start of the fitting road closest to current by air
-  if target = none:
-   drive home by Dijkstra
-   current := depot
-   salt := Q
-   trips := trips + 1
- else if steps > number of nodes:        // going in circles
-   drive to target by Dijkstra
-   current := target
-   stuck := stuck + 1
- else:
-  r := road at current whose far end is closest to target by air
-  (no U-turn unless dead end)
-  drive r
-  current := far end of r
-  drive home by Dijkstra
-**/
-
-
-// Evaluate algorithms and print the results
-//void evaluate(nodes, nodes_size, roads, roads_size, depot, salt_capacities);
 
 
 node_t **dijkstra(node_t *nodes[], u64 nodes_size, node_t *start_node, node_t *end_node, u64 *path_size) {
@@ -424,4 +364,131 @@ road_t **dijkstra_roads(node_t *nodes[], u64 nodes_size, node_t *start_node, nod
 
   free(dijkstra_nodes);
   return dijkstra_roads;
+}
+
+
+road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roads_size, u8 priority, node_t *depot_node, double max_salt, u64 *route_size) {
+  // start at depot node
+  node_t *current_node = depot_node;
+  double current_salt = max_salt;
+  double minimum_salt = max_salt*MIN_SALT_MULT;
+  
+  u64 explored_roads_size = 0;
+  road_t **explored_roads = calloc(MAXROADS, sizeof(road_t*));
+  if (explored_roads == NULL) { fprintf(stderr, "Out of memory.\n"); exit(EXIT_FAILURE); }
+
+  u64 target_roads_size = 0;
+  road_t **target_roads = calloc(roads_size, sizeof(road_t*));
+  if (target_roads == NULL) { fprintf(stderr, "Out of memory.\n"); exit(EXIT_FAILURE); }
+
+  // set target_roads to roads with priority
+  add_priority_roads(roads, roads_size, target_roads, &target_roads_size, priority);
+
+  node_t *target_node = NULL;
+
+  // repeat until no target roads left and at depot node
+  while ( target_roads_size != 0 || current_node->id != depot_node->id )  {
+
+    // only check if new target is needed if one does not already exist
+    if (target_node == NULL) {
+      // set target to depot node if salt is low or no target roads left
+      if (current_salt < minimum_salt || target_roads_size == 0) {
+        target_node = depot_node;
+      }
+
+      // check if current_node is not nearby prioritized roads then set target_node to nearest node next to target road
+      int nearby = 0;
+      for (int i = 0; i < current_node->amountOfConnects; i++) {
+        if (current_node->connects[i]->prio == priority) {
+          nearby = 1;
+          break;
+        }
+      }
+      if (nearby == 0) {
+        double distance = DBL_MAX;
+        node_t *comp_node;
+      
+        // find nearest node by flight distance
+        // check each node in all target roads
+        for (int i = 0; i < target_roads_size; i++) {
+          for (int j = 0; j < target_roads[i]->nodeAmount; j++) {
+            comp_node = *node_from_id(nodes, nodes_size, target_roads[i]->nodeIds[j]);
+            double comp_distance = node_distance(*current_node, *comp_node);
+            if (distance > comp_distance) {
+              distance = comp_distance;
+              target_node = comp_node;
+            }
+          }
+        }
+      }
+    }
+
+    // calculate scores and pick road with highest score
+    i64 best_score = -1000000;
+    road_t *comp_road;
+    node_t *comp_road_opposite_node;
+    road_t* next_road;
+    double distance;
+    for (int i = 0; i < current_node->amountOfConnects; i++) {
+      comp_road = current_node->connects[i];
+      comp_road_opposite_node = *opposite_node(nodes, nodes_size, *current_node, *comp_road);
+      distance = node_distance(*comp_road_opposite_node, *target_node);
+      comp_road->score = - (comp_road->prio - priority) * PRIO_SCORE_MULT
+                         - comp_road->traversal_count * TRAVERSAL_SCORE_MULT
+                         - distance * DISTANCE_SCORE_MULT;
+      if (comp_road->score > best_score) {
+        best_score = comp_road->score;
+        next_road = comp_road;
+      }
+    }
+
+    // add road to explored roads
+    explored_roads[explored_roads_size++] = next_road;
+    
+    // move to next node
+    next_road->dijkstra = 0;
+    next_road->traversal_count += 1;
+    current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
+    
+    double salt_cost = next_road->length * SALT_COST_MULT;
+
+    // check if road is a target
+    // we can't binary search, as the roads are not ordered by id
+    for (int i = 0; i < target_roads_size; i++) {
+      if (next_road->id == target_roads[i]->id) {
+
+        // break if not enough salt
+        if (salt_cost > current_salt)
+          break;
+
+        // roads are only salted if they are targets
+        current_salt -= salt_cost;
+
+        // remove road from target roads
+        for (int j = i; j < target_roads_size - 1; j++) {
+          target_roads[j] = target_roads[j+1];
+        }
+        target_roads_size--;
+        
+        break;
+      }
+    }
+
+    // refill salt if at depot
+    if (current_node->id == depot_node->id) {
+      current_salt = max_salt;
+    }
+
+  }
+
+  free(target_roads);
+
+  *route_size = explored_roads_size;
+
+  // reset traversal count
+  for (u64 i = 0; i < explored_roads_size; i++) {
+    explored_roads[i]->traversal_count = 0;
+  }
+
+  return explored_roads;
 }

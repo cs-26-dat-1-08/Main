@@ -25,7 +25,7 @@
 #include "raylib.h"
 #include "stdlib.h"
 
-void visualisenodes(node_t *nodes[], u64 size){
+void visualise_nodes(node_t *nodes[], u64 size){
   double xmin = 5000, xmax, ymin = 5000, ymax;
   for(u64 i = 0; nodes[i]->longitude || nodes[i]->latitude; ++i){
     if(nodes[i]->amountOfConnects < 1) continue;
