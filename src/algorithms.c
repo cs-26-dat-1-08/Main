@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <stdbool.h>
+#include <float.h>
 #include "algorithms.h"
 
 #define MAX_SALT 2000000.0
@@ -121,19 +122,12 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
   // set target_roads to roads with priority
   add_priority_roads(roads, roads_size, target_roads, &target_roads_size, priority);
 
-  i64 best_score;
-  road_t *current_road;
-  road_t *next_road;
-  int nearby;
   u64 dijkstra_count = 0;
-  double distance;
-  node_t *target_node;
 
+  // while target_roads have not been salted or not at depot node
+  while ( target_roads_size != 0 || current_node->id != depot_node->id )  {
 
-  // while target_roads have not been salted
-  while (target_roads_size != 0) {
-
-    // only add new dijkstra route if not on one
+    // only add new dijkstra route if not already on one
     if (dijkstra_count == 0) {
       // add route to depot if salt is low
       if (current_salt < minimum_salt) {
@@ -141,7 +135,7 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
       }
 
       // check if current_node is not nearby prioritized roads then add route to them using add_dijkstra
-      nearby = 0;
+      int nearby = 0;
       for (int i = 0; i < current_node->amountOfConnects; i++) {
         if (current_node->connects[i]->prio == priority) {
           nearby = 1;
@@ -149,15 +143,20 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
         }
       }
       if (nearby == 0) {
-        distance = 0.0;
+        double distance = DBL_MAX;
+        node_t *target_node;
+        node_t *comp_node;
       
         // find nearest node by flight distance
+        // check each node in all target roads
         for (int i = 0; i < target_roads_size; i++) {
-          // check for both nodes
           for (int j = 0; j < target_roads[i]->nodeAmount; j++) {
-            target_node = *node_from_id(nodes, nodes_size, target_roads[i]->nodeIds[j]);
-            if (distance > node_distance(*current_node, *target_node))
-              distance = node_distance(*current_node, *target_node);
+            comp_node = *node_from_id(nodes, nodes_size, target_roads[i]->nodeIds[j]);
+            double comp_distance = node_distance(*current_node, *comp_node);
+            if (distance > comp_distance) {
+              distance = comp_distance;
+              target_node = comp_node;
+            }
           }
         }
         
@@ -166,10 +165,12 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
     }
 
     // calculate scores and pick road with highest score
-    best_score = -100000;
+    i64 best_score = -1000000;
+    road_t *current_road;
+    road_t* next_road;
     for (int i = 0; i < current_node->amountOfConnects; i++) {
       current_road = current_node->connects[i];
-      current_road->score = - (current_road->prio-priority) * PRIO_SCORE_MULT
+      current_road->score = - (current_road->prio - priority) * PRIO_SCORE_MULT
                             - current_road->is_salted * SALTED_SCORE_MULT
                             + current_road->dijkstra * DIJKSTRA_SCORE_MULT;
       if (current_road->score > best_score) {
@@ -178,25 +179,43 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
       }
     }
 
+    // add road to explored roads
+    explored_roads[explored_roads_size++] = next_road;
     
     // move to next node
     next_road->dijkstra = 0;
     next_road->is_salted += 1;
-    current_salt -= next_road->length * SALT_COST_MULT;
-    explored_roads[explored_roads_size++] = next_road;
     current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
+    
     if (dijkstra_count > 0) dijkstra_count--;
+    
+    double salt_cost = next_road->length * SALT_COST_MULT;
 
-    // check if road is a target and remove it
-    // we can't binary search, as the roads are not numerically ordered
+    // check if road is a target
+    // we can't binary search, as the roads are not ordered by id
     for (int i = 0; i < target_roads_size; i++) {
       if (next_road->id == target_roads[i]->id) {
+
+        // break if not enough salt
+        if (salt_cost > current_salt)
+          break;
+
+        // roads are only salted if they are targets
+        current_salt -= salt_cost;
+
+        // remove road from target roads
         for (int j = i; j < target_roads_size - 1; j++) {
           target_roads[j] = target_roads[j+1];
         }
         target_roads_size--;
+        
         break;
       }
+    }
+
+    // route back to depot if done
+    if (target_roads_size == 0) {
+      add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
     }
 
     // refill salt if at depot
