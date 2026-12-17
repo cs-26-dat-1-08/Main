@@ -1,7 +1,6 @@
 # Setting this policy to NEW avoids a warning in newer versions of CMake.
 cmake_policy(SET CMP0135 NEW)
 
-# Installation of a testing framework - here the simple mtest.
 include(FetchContent)
 FetchContent_Declare(geodc
         URL https://github.com/geographiclib/geographiclib-c/archive/refs/tags/v2.2.zip
