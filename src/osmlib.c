@@ -205,9 +205,6 @@ void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, c
   }
   nodeindex = count;
   
-  fprintf(stdout, "Total nodes: %lu\n", nodeindex);
-  fprintf(stdout, "Total roads: %lu\n", roadindex);
-
   *nodes_size = nodeindex;
   *roads_size = roadindex;
 
