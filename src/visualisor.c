@@ -25,6 +25,8 @@
 #include "raylib.h"
 #include "stdlib.h"
 
+#define DRAW_SCALE 10000
+
 void visualise_nodes(node_t *nodes[], u64 size){
   double xmin = 5000, xmax, ymin = 5000, ymax;
   for(u64 i = 0; nodes[i]->longitude || nodes[i]->latitude; ++i){
@@ -52,6 +54,8 @@ void visualise_nodes(node_t *nodes[], u64 size){
     double xscale = renderx/xdiff;
     double yscale = rendery/ydiff;
     double scale = xscale < yscale ? xscale : yscale;
+    int node_radius = scale/DRAW_SCALE*NODE_RADIUS+1;
+    scale *= 0.95; // så der er lidt mellemrum før kanterne
     
     BeginDrawing();
     ClearBackground(RAYWHITE);
@@ -61,7 +65,7 @@ void visualise_nodes(node_t *nodes[], u64 size){
       DrawCircle(
         (nodes[i]->longitude - xcenter)*scale + renderx / 2,
         -(nodes[i]->latitude - ycenter)*scale + rendery / 2,
-        NODE_RADIUS, NODE_COLOR);
+        node_radius, NODE_COLOR);
     }
     EndDrawing();
   }
@@ -69,12 +73,12 @@ void visualise_nodes(node_t *nodes[], u64 size){
   return;
 }
 
-void visualise_roads(node_t *nodes[], u64 size, int line_thickness, u64 arg_count, ... ) {
+void visualise_roads(node_t *nodes[], u64 size, u64 arg_count, ... ) {
   double xmin = 5000, xmax, ymin = 5000, ymax;
 
   // Danner et 'canvas' som kan rumme alle kordinater
   for(u64 i = 0; nodes[i]->longitude || nodes[i]->latitude; ++i){
-    if(nodes[i]->amountOfConnects < 2) continue;
+    if(nodes[i]->amountOfConnects < 1) continue;
     xmin = xmin > nodes[i]->longitude ? nodes[i]->longitude : xmin;
     ymin = ymin > nodes[i]->latitude  ? nodes[i]->latitude  : ymin;
     xmax = xmax < nodes[i]->longitude ? nodes[i]->longitude : xmax;
@@ -116,6 +120,8 @@ void visualise_roads(node_t *nodes[], u64 size, int line_thickness, u64 arg_coun
     double xscale = renderx/xdiff;
     double yscale = rendery/ydiff;
     double scale = xscale < yscale ? xscale : yscale;
+    int line_thickness = scale/DRAW_SCALE+1;
+    scale *= 0.95; // så der er lidt mellemrum før kanterne
 
     BeginDrawing(); // gør canvas klar til at blive tegnet på
     ClearBackground(RAYWHITE); // maler baggrunden hvid
@@ -146,9 +152,9 @@ void visualise_roads(node_t *nodes[], u64 size, int line_thickness, u64 arg_coun
           node_t *prev_node = *node_prev;
           node_t *current_node = *node_curr;
 
-          // lav vejene regnbuefarvet hvis farve er gennemsigtig (BLANK)
+          // lav vejene regnbuefarvet hvis farve er BLANK
           Color edge;
-          if (current_set.color.a == 0) {
+          if (ColorToInt(current_set.color) == ColorToInt(BLANK)) {
             edge = ColorFromHSV(++h, 1, 1);
           } else {
             edge = current_set.color;

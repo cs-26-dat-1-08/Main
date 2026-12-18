@@ -58,8 +58,7 @@ void visualise_nodes(node_t **nodes, u64 size);
  *
  * @param[in] node_t** nodes array of pointers to nodes.
  * @param[in] u64 size size of nodes-array.
- * @param[in] int line thickness of roads.
  * @param[in] u64 amount of road_sets to draw.
  * @param[in] road_set_t road_set to draw.
  */
-void visualise_roads(node_t *nodes[], u64 size, int line_thickness, u64 arg_count, ... );
+void visualise_roads(node_t *nodes[], u64 size, u64 arg_count, ... );
