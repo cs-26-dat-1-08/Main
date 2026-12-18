@@ -38,5 +38,5 @@ The program takes two arguments, a filepath to a filtered .osm-file (Retrieved f
 
 For example:
 ```
-  ./main ~/osm-import/aalborg.osm 1591003630
+  ./main ~/osm-import/aalborg.osm 13197440396
 ```

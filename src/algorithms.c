@@ -29,36 +29,21 @@
 #include "algorithms.h"
 
 #define MAXROADS 2000000
-#define MIN_SALT_MULT 0.1
-#define PRIO_SCORE_MULT 50
-#define TRAVERSAL_SCORE_MULT 100
-#define DIJKSTRA_SCORE_MULT 10000
-#define DISTANCE_SCORE_MULT 0.01
 #define SALT_COST_MULT 1
 
-int is_subset_roads(road_t *subset_roads[], u64 subset_size, road_t *roads[], u64 size) {
-  int is_subset = 1;
-  
-  // the road array is not guaranteed to be sorted, so a copy is made to avoid changing the order
-  road_t **sorted_roads = (road_t**)calloc(size,sizeof(road_t*));
-  for (int i = 0; i < size; i++) {
-    sorted_roads[i] = roads[i];
-  }
-  qsort(sorted_roads, size, sizeof(sorted_roads[0]), compareRoads);
+// salting_route constants
+#define MIN_SALT_MULT 0.15
+#define PRIO_SCORE_MULT 25
+#define TRAVERSAL_SCORE_MULT 100
+#define DIJKSTRA_SCORE_MULT 10000
 
-  // iterate through each road in subset_roads
-  for (int i = 0; i < subset_size; ++i) {
-    // Try to binary search for the ID in the subset_road in the roads.
-    road_t **hi = bsearch(&subset_roads[i], sorted_roads, size, sizeof(sorted_roads[0]), compareRoads);
-    // If it could not find one, it is not a subset.
-    if(hi == NULL) is_subset = 0;
-  }
+// basic_greedy constants
+#define GREEDY_MIN_SALT_MULT 0.40
+#define GREEDY_PRIO_SCORE_MULT 60
+#define GREEDY_TRAVERSAL_SCORE_MULT 24
+#define GREEDY_DISTANCE_SCORE_MULT 0.019
 
-  free(sorted_roads);
-  
-  // As it is not not a subset it must be a subset.
-  return is_subset;
-}
+
 
 node_t **opposite_node(node_t *nodes[], u64 size, node_t current_node, road_t road) {
   nid_t start_node_id = road.nodeIds[0];
@@ -371,7 +356,7 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
   // start at depot node
   node_t *current_node = depot_node;
   double current_salt = max_salt;
-  double minimum_salt = max_salt*MIN_SALT_MULT;
+  double minimum_salt = max_salt*GREEDY_MIN_SALT_MULT;
   
   u64 explored_roads_size = 0;
   road_t **explored_roads = calloc(MAXROADS, sizeof(road_t*));
@@ -428,14 +413,16 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
     road_t *comp_road;
     node_t *comp_road_opposite_node;
     road_t* next_road;
-    double distance;
+    double distance = 0.0;
     for (int i = 0; i < current_node->amountOfConnects; i++) {
       comp_road = current_node->connects[i];
       comp_road_opposite_node = *opposite_node(nodes, nodes_size, *current_node, *comp_road);
-      distance = node_distance(*comp_road_opposite_node, *target_node);
-      comp_road->score = - (comp_road->prio - priority) * PRIO_SCORE_MULT
-                         - comp_road->traversal_count * TRAVERSAL_SCORE_MULT
-                         - distance * DISTANCE_SCORE_MULT;
+      if (target_node != NULL)
+        distance = node_distance(*comp_road_opposite_node, *target_node);
+      
+      comp_road->score = - (comp_road->prio - priority) * GREEDY_PRIO_SCORE_MULT
+                         - comp_road->traversal_count * GREEDY_TRAVERSAL_SCORE_MULT
+                         - distance * GREEDY_DISTANCE_SCORE_MULT;
       if (comp_road->score > best_score) {
         best_score = comp_road->score;
         next_road = comp_road;
@@ -449,6 +436,7 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
     next_road->dijkstra = 0;
     next_road->traversal_count += 1;
     current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
+    if (current_node == target_node) target_node = NULL;
     
     double salt_cost = next_road->length * SALT_COST_MULT;
 

@@ -69,7 +69,7 @@ void visualise_nodes(node_t *nodes[], u64 size){
   return;
 }
 
-void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size) {
+void visualise_roads(node_t *nodes[], u64 size, int arg_count, ... ) {
   double xmin = 5000, xmax, ymin = 5000, ymax;
 
   // Danner et 'canvas' som kan rumme alle kordinater
@@ -87,12 +87,24 @@ void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size) {
   double xdiff = xmax - xmin;
   double ydiff = ymax - ymin;
 
-
   SetTraceLogLevel(LOG_NONE); // Fjerner logbeskeder
   InitWindow(MINWIDTH, MINHEIGHT, WINDOWTITLE_EDGE); // Laver vinduet, og klargører raylibs grafiksystem
   SetWindowState(FLAG_WINDOW_RESIZABLE); // Gør det muligt at ændre størelsen mens programmet kører
   SetWindowMinSize(MINWIDTH, MINHEIGHT); // Sætter en nedre grænse for brugeren i forhold til størelsen af vinduet.
   SetTargetFPS(TARGET_FPS); // Setter programmets FPS så den ikke kører for ofte (Tager meget processorkraft).
+
+
+  // initialiser argument list
+  va_list ap;
+  va_start(ap, arg_count);
+
+  // tilføj alle road_sets fra argumenterne til et array
+  road_set_t road_sets[arg_count];
+  for (int i = 0; i < arg_count; i++) {
+    road_sets[i] = va_arg(ap, road_set_t);
+  }
+
+  road_set_t current_set;
 
   // Hoved loop som kører indtil brugeren lukker for programmet
   while(!WindowShouldClose()){
@@ -105,44 +117,57 @@ void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size) {
     double yscale = rendery/ydiff;
     double scale = xscale < yscale ? xscale : yscale;
 
-
     BeginDrawing(); // gør canvas klar til at blive tegnet på
     ClearBackground(RAYWHITE); // maler baggrunden hvid
 
-    int h = 0;
-    // for loop til at tegne alle roads
-    for(u64 i = 0; i < road_size; ++i){
+    // gentag for hver road_set
+    for (int i = 0; i < arg_count; i++) {
+      current_set = road_sets[i];
 
-      // finder den forrige node, og tegner imellem de 2
-      for (u64 j = 1; j < roads[i]->nodeAmount; ++j) {
+      int h = 0;
+      // for loop til at tegne alle roads
+      for(u64 i = 0; i < current_set.roads_size; ++i){
 
-        // henter id'erne for de to sammenhængende nodes
-        nid_t prev = roads[i]->nodeIds[j-1]; // prev for previous
-        nid_t curr = roads[i]->nodeIds[j]; // curr for current
+        // finder den forrige node, og tegner imellem de 2
+        for (u64 j = 1; j < current_set.roads[i]->nodeAmount; ++j) {
 
-        // finder den specifikke node ud fra id'et
-        node_t **node_prev = node_from_id(nodes, size, prev);
-        node_t **node_curr = node_from_id(nodes, size, curr);
-        // tjekker efter NULL
-        if (node_prev == NULL) continue;
-        if (node_curr == NULL) continue;
+          // henter id'erne for de to sammenhængende nodes
+          nid_t prev = current_set.roads[i]->nodeIds[j-1]; // prev for previous
+          nid_t curr = current_set.roads[i]->nodeIds[j]; // curr for current
 
-        // definere node-pointeren
-        node_t *prev_node = *node_prev;
-        node_t *current_node = *node_curr;
+          // finder den specifikke node ud fra id'et
+          node_t **node_prev = node_from_id(nodes, size, prev);
+          node_t **node_curr = node_from_id(nodes, size, curr);
+          // tjekker efter NULL
+          if (node_prev == NULL) continue;
+          if (node_curr == NULL) continue;
 
-        Color edge = ColorFromHSV(++h, 1, 1);
+          // definere node-pointeren
+          node_t *prev_node = *node_prev;
+          node_t *current_node = *node_curr;
 
-        // Tegner linjen mellem nodes
-        DrawLine((current_node->longitude - xcenter)*scale + renderx / 2,
-        -(current_node->latitude - ycenter)*scale + rendery / 2,
-        (prev_node->longitude - xcenter)*scale + renderx / 2,
-        -(prev_node->latitude - ycenter)*scale + rendery / 2,
-        edge);
+          // lav vejene regnbuefarvet hvis farve er gennemsigtig (BLANK)
+          Color edge;
+          if (current_set.color.a == 0) {
+            edge = ColorFromHSV(++h, 1, 1);
+          } else {
+            edge = current_set.color;
+          }
+
+          // Tegner linjen mellem nodes
+          DrawLine((current_node->longitude - xcenter)*scale + renderx / 2,
+          -(current_node->latitude - ycenter)*scale + rendery / 2,
+          (prev_node->longitude - xcenter)*scale + renderx / 2,
+          -(prev_node->latitude - ycenter)*scale + rendery / 2,
+          edge);
+        }
       }
     }
     EndDrawing();
   }
   CloseWindow();
+  
+  va_end(ap);
+
   return;
 }

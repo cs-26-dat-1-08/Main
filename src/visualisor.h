@@ -23,6 +23,7 @@
 
 #pragma once
 #include "osmlib.h"
+#include "raylib.h"
 
 // Window settings
 #define MINWIDTH 960.0
@@ -32,8 +33,14 @@
 #define TARGET_FPS 3
 
 // Drawing settings
-#define NODE_RADIUS 2
-#define NODE_COLOR GOLD
+#define NODE_RADIUS 1
+#define NODE_COLOR ORANGE
+
+typedef struct road_set {
+  road_t **roads;
+  u64 roads_size;
+  Color color;
+} road_set_t;
 
 /*
  * Visualises nodes in a given array using raylib.
@@ -45,12 +52,13 @@
 void visualise_nodes(node_t **nodes, u64 size);
 
 /*
- * Visualises roads in a given array using raylib.
+ * Visualises road sets using raylib.
  * Runs in a loop until disturbed by user input.
+ * Multiple road sets can be passed, roads are drawn over according to order.
  *
  * @param[in] node_t** nodes array of pointers to nodes.
- * @param[in] u64 size size of nodes-array
- * @param[in] road_t** road array of pointers to roads
- * @param[in] u64 road_size size of road-array
+ * @param[in] u64 size size of nodes-array.
+ * @param[in] u64 amount of road_sets to draw.
+ * @param[in] road_set_t road_set to draw.
  */
-void visualise_roads(node_t *nodes[], u64 size, road_t **roads, u64 road_size);
+void visualise_roads(node_t *nodes[], u64 size, int arg_count, ... );

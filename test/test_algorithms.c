@@ -5,42 +5,6 @@
 #define MAXNODES 1000
 #define MAXROADS 100
 
-TEST_CASE(test_is_subset_roads,
-    /* Arrange */
-    road_t road1 = {.id = 1};
-    road_t road2 = {.id = 2};
-    road_t road3 = {.id = 3};
-    road_t road4 = {.id = 4};
-    road_t road5 = {.id = 5};
-    road_t *roads12[] = {&road1, &road2};
-    road_t *roads23[] = {&road2, &road3};
-    road_t *roads45[] = {&road4, &road5};
-    road_t *roads123[] = {&road1, &road2, &road3};
-    road_t *roads12345[] = {&road1, &road2, &road3, &road4, &road5};
-    road_t *roads235[] = {&road2, &road3, &road5};
-
-    /* Act */
-    int test_12_123 = is_subset_roads(roads12, 2, roads123, 3);
-    int test_23_123 = is_subset_roads(roads23, 2, roads123, 3);
-    int test_45_12345 = is_subset_roads(roads45, 2, roads12345, 5);
-    int test_23_235 = is_subset_roads(roads23, 2, roads235, 3);
-    
-    int test_45_235 = is_subset_roads(roads45, 2, roads235, 3);
-    int test_12345_123 = is_subset_roads(roads12345, 5, roads123, 3);
-    int test_123_235 = is_subset_roads(roads123, 3, roads235, 3);
-    int test_12_23 = is_subset_roads(roads12, 2, roads23, 2);
-
-    /* Assert */
-    CHECK_EQ_INT(1,test_12_123);
-    CHECK_EQ_INT(1,test_23_123);
-    CHECK_EQ_INT(1,test_45_12345);
-    CHECK_EQ_INT(1,test_23_235);
-    CHECK_EQ_INT(0,test_45_235);
-    CHECK_EQ_INT(0,test_12345_123);
-    CHECK_EQ_INT(0,test_123_235);
-    CHECK_EQ_INT(0,test_12_23);
-)
-
 TEST_CASE(test_opposite_node,
     node_t node1 = {.id = 1};
     node_t node2 = {.id = 2};
@@ -276,10 +240,10 @@ TEST_CASE(test_salting_route,
 
     u64 route_size;
     node_t **depot_node = node_from_id(nodes, nodes_size, 8);
-    double max_salt = 2000.0;
+    double max_salt = 3000.0;
     road_t **route = salting_route(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
-    CHECK_EQ_INT(15, (int)route_size);
+    CHECK_EQ_INT(14, (int)route_size);
     CHECK_EQ_INT(5, (int)route[0]->id);
     CHECK_EQ_INT(3, (int)route[1]->id);
     CHECK_EQ_INT(6, (int)route[2]->id);
@@ -289,12 +253,11 @@ TEST_CASE(test_salting_route,
     CHECK_EQ_INT(7, (int)route[6]->id);
     CHECK_EQ_INT(1, (int)route[7]->id);
     CHECK_EQ_INT(1, (int)route[8]->id);
-    CHECK_EQ_INT(7, (int)route[9]->id);
-    CHECK_EQ_INT(9, (int)route[10]->id);
-    CHECK_EQ_INT(4, (int)route[11]->id);
-    CHECK_EQ_INT(8, (int)route[12]->id);
-    CHECK_EQ_INT(6, (int)route[13]->id);
-    CHECK_EQ_INT(10, (int)route[14]->id);
+    CHECK_EQ_INT(2, (int)route[9]->id);
+    CHECK_EQ_INT(4, (int)route[10]->id);
+    CHECK_EQ_INT(9, (int)route[11]->id);
+    CHECK_EQ_INT(6, (int)route[12]->id);
+    CHECK_EQ_INT(10, (int)route[13]->id);
 
     free(route);
 
@@ -334,24 +297,24 @@ TEST_CASE(test_basic_greedy,
 
     u64 route_size;
     node_t **depot_node = node_from_id(nodes, nodes_size, 8);
-    double max_salt = 2000.0;
+    double max_salt = 3000.0;
     road_t **route = basic_greedy(nodes, nodes_size, roads, roads_size, 1, *depot_node, max_salt, &route_size);
 
     CHECK_EQ_INT(16, (int)route_size);
     CHECK_EQ_INT(5, (int)route[0]->id);
     CHECK_EQ_INT(3, (int)route[1]->id);
     CHECK_EQ_INT(6, (int)route[2]->id);
-    CHECK_EQ_INT(10, (int)route[3]->id);
-    CHECK_EQ_INT(5, (int)route[4]->id);
-    CHECK_EQ_INT(3, (int)route[5]->id);
-    CHECK_EQ_INT(7, (int)route[6]->id);
-    CHECK_EQ_INT(1, (int)route[7]->id);
-    CHECK_EQ_INT(1, (int)route[8]->id);
-    CHECK_EQ_INT(7, (int)route[9]->id);
-    CHECK_EQ_INT(9, (int)route[10]->id);
-    CHECK_EQ_INT(4, (int)route[11]->id);
-    CHECK_EQ_INT(4, (int)route[12]->id);
-    CHECK_EQ_INT(9, (int)route[13]->id);
+    CHECK_EQ_INT(6, (int)route[3]->id);
+    CHECK_EQ_INT(7, (int)route[4]->id);
+    CHECK_EQ_INT(1, (int)route[5]->id);
+    CHECK_EQ_INT(1, (int)route[6]->id);
+    CHECK_EQ_INT(7, (int)route[7]->id);
+    CHECK_EQ_INT(9, (int)route[8]->id);
+    CHECK_EQ_INT(4, (int)route[9]->id);
+    CHECK_EQ_INT(4, (int)route[10]->id);
+    CHECK_EQ_INT(9, (int)route[11]->id);
+    CHECK_EQ_INT(3, (int)route[12]->id);
+    CHECK_EQ_INT(3, (int)route[13]->id);
     CHECK_EQ_INT(6, (int)route[14]->id);
     CHECK_EQ_INT(10, (int)route[15]->id);
 
@@ -369,7 +332,6 @@ TEST_CASE(test_basic_greedy,
 
 /* Registrér hver test case i MAIN_RUN_TESTS */
 MAIN_RUN_TESTS(
-    test_is_subset_roads,
     test_opposite_node,
     test_dijkstra,
     test_add_dijkstra_route,
