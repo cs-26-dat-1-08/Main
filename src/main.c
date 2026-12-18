@@ -105,8 +105,8 @@ int main(int arga, char** argb){
   double greedy_route_length = total_length(greedy_route, greedy_route_size);
   double heuristic_route_length = total_length(heuristic_route, heuristic_route_size);
 
-  fprintf(stdout, "Basic greedy algorithm road count: %6lu, total length: %11.2lfm (%7.2lf%%)\n", greedy_route_size, greedy_route_length, (prio_roads_length/greedy_route_length)*100);
-  fprintf(stdout, "   Heuristic algorithm road count: %6lu, total length: %11.2lfm (%7.2lf%%)\n", heuristic_route_size, heuristic_route_length, (prio_roads_length/heuristic_route_length)*100);
+  fprintf(stdout, "Basic greedy algorithm road count: %6lu, total length: %11.2lfm (%6.2lf%%)\n", greedy_route_size, greedy_route_length, (prio_roads_length/greedy_route_length)*100);
+  fprintf(stdout, "   Heuristic algorithm road count: %6lu, total length: %11.2lfm (%6.2lf%%)\n", heuristic_route_size, heuristic_route_length, (prio_roads_length/heuristic_route_length)*100);
 
   /* Visualisation */
   road_set_t all_roads = {.roads = roads, .roads_size = roads_size, .color = LIGHTGRAY};
