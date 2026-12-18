@@ -69,7 +69,7 @@ void visualise_nodes(node_t *nodes[], u64 size){
   return;
 }
 
-void visualise_roads(node_t *nodes[], u64 size, int arg_count, ... ) {
+void visualise_roads(node_t *nodes[], u64 size, int line_thickness, u64 arg_count, ... ) {
   double xmin = 5000, xmax, ymin = 5000, ymax;
 
   // Danner et 'canvas' som kan rumme alle kordinater
@@ -100,7 +100,7 @@ void visualise_roads(node_t *nodes[], u64 size, int arg_count, ... ) {
 
   // tilføj alle road_sets fra argumenterne til et array
   road_set_t road_sets[arg_count];
-  for (int i = 0; i < arg_count; i++) {
+  for (u64 i = 0; i < arg_count; i++) {
     road_sets[i] = va_arg(ap, road_set_t);
   }
 
@@ -154,12 +154,16 @@ void visualise_roads(node_t *nodes[], u64 size, int arg_count, ... ) {
             edge = current_set.color;
           }
 
+          int startPosX =  (current_node->longitude - xcenter)*scale + renderx / 2;
+          int startPosY = -(current_node->latitude  - ycenter)*scale + rendery / 2;
+          int endPosX   =  (   prev_node->longitude - xcenter)*scale + renderx / 2;
+          int endPosY   = -(   prev_node->latitude  - ycenter)*scale + rendery / 2;
+
+          Vector2 startPos = {.x = startPosX, .y = startPosY};
+          Vector2 endPos   = {.x = endPosX,   .y = endPosY};
+          
           // Tegner linjen mellem nodes
-          DrawLine((current_node->longitude - xcenter)*scale + renderx / 2,
-          -(current_node->latitude - ycenter)*scale + rendery / 2,
-          (prev_node->longitude - xcenter)*scale + renderx / 2,
-          -(prev_node->latitude - ycenter)*scale + rendery / 2,
-          edge);
+          DrawLineEx(startPos, endPos, line_thickness, edge);
         }
       }
     }

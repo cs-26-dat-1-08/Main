@@ -116,18 +116,18 @@ int main(int arga, char** argb){
 
   // show maps
   visualise_nodes(nodes, nodes_size);
-  visualise_roads(nodes, nodes_size, 2, all_roads, all_prio_roads);
+  visualise_roads(nodes, nodes_size, 1, 2, all_roads, all_prio_roads);
 
   // show routes (low alpha to show deadheading)
   // greedy_roads.color.a = 40;
   // heuristic_roads.color.a = 40;
-  visualise_roads(nodes, nodes_size, 2, all_roads, greedy_roads);
-  visualise_roads(nodes, nodes_size, 2, all_roads, heuristic_roads);
+  visualise_roads(nodes, nodes_size, 1, 2, all_roads, greedy_roads);
+  visualise_roads(nodes, nodes_size, 1, 2, all_roads, heuristic_roads);
   
   // comparison with both routes
   // greedy_roads.color.a = 255;
   // heuristic_roads.color.a = 255;
-  visualise_roads(nodes, nodes_size, 3, all_roads, greedy_roads, heuristic_roads);
+  visualise_roads(nodes, nodes_size, 1, 3, all_roads, greedy_roads, heuristic_roads);
 
   
 
