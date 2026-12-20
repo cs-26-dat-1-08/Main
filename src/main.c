@@ -110,20 +110,20 @@ int main(int arga, char** argb){
 
   /* Visualisation */
   road_set_t all_roads = {.roads = roads, .roads_size = roads_size, .color = LIGHTGRAY};
-  road_set_t all_prio_roads = {.roads = prio_roads, .roads_size = prio_roads_size, .color = BLACK};
+  road_set_t all_prio_roads = {.roads = prio_roads, .roads_size = prio_roads_size, .color = GREEN};
   road_set_t greedy_roads = {.roads = greedy_route, .roads_size = greedy_route_size, .color = RED};
-  road_set_t heuristic_roads = {.roads = heuristic_route, .roads_size = heuristic_route_size, .color = DARKBLUE};
+  road_set_t heuristic_roads = {.roads = heuristic_route, .roads_size = heuristic_route_size, .color = BLUE};
 
   // show maps
   visualise_nodes(nodes, nodes_size);
   visualise_roads(nodes, nodes_size, 2, all_roads, all_prio_roads);
 
   // show routes
-  visualise_roads(nodes, nodes_size, 2, all_roads, greedy_roads);
-  visualise_roads(nodes, nodes_size, 2, all_roads, heuristic_roads);
+  visualise_roads(nodes, nodes_size, 3, all_roads, greedy_roads, all_prio_roads);
+  visualise_roads(nodes, nodes_size, 3, all_roads, heuristic_roads, all_prio_roads);
   
   // comparison with both routes
-  visualise_roads(nodes, nodes_size, 3, all_roads, greedy_roads, heuristic_roads);
+  visualise_roads(nodes, nodes_size, 4, all_roads, greedy_roads, heuristic_roads, all_prio_roads);
 
   
 
