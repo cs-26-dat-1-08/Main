@@ -32,16 +32,16 @@
 #define SALT_COST_MULT 1
 
 // salting_route constants
-#define MIN_SALT_MULT 0.15
+#define MIN_SALT_MULT 0.24
 #define PRIO_SCORE_MULT 25
 #define TRAVERSAL_SCORE_MULT 100
 #define DIJKSTRA_SCORE_MULT 10000
 
 // basic_greedy constants
-#define GREEDY_MIN_SALT_MULT 0.40
-#define GREEDY_PRIO_SCORE_MULT 60
-#define GREEDY_TRAVERSAL_SCORE_MULT 24
-#define GREEDY_DISTANCE_SCORE_MULT 0.019
+#define GREEDY_MIN_SALT_MULT 0.24
+#define GREEDY_PRIO_SCORE_MULT 51
+#define GREEDY_TRAVERSAL_SCORE_MULT 28
+#define GREEDY_DISTANCE_SCORE_MULT 0.018
 
 
 
@@ -113,17 +113,19 @@ road_t **salting_route(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 roa
   // repeat until no target roads left and at depot node
   while ( !(target_roads_size == 0 && current_node->id == depot_node->id) )  {
 
-    // only add new dijkstra route if not already on one
-    if (dijkstra_count == 0) {
-      // add route to depot if salt is low or no target roads left
-      if (current_salt < minimum_salt || target_roads_size == 0) {
-        add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
-      }
+    // add route to depot if salt is low or no target roads left and no dijkstra route in progress
+    if ((current_salt < minimum_salt || target_roads_size == 0) && dijkstra_count == 0) {
+      add_dijkstra_route(nodes, nodes_size, roads, roads_size, current_node, depot_node, &dijkstra_count);
+    }
 
-      // check if current_node is not nearby prioritized roads then add route to them using add_dijkstra
+    // add route to target road if not near one and no dijsktra route in progress
+    if (dijkstra_count == 0) {
+      
+      // check if current_node is connected to a target road
       int nearby = 0;
       for (int i = 0; i < current_node->amountOfConnects; i++) {
-        if (current_node->connects[i]->prio == priority) {
+        road_t **match = bsearch(&current_node->connects[i], target_roads, target_roads_size, sizeof(target_roads[0]), compareRoads);
+        if (match != NULL) {
           nearby = 1;
           break;
         }
@@ -374,17 +376,19 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
   // repeat until no target roads left and at depot node
   while ( target_roads_size != 0 || current_node->id != depot_node->id )  {
 
-    // only check if new target is needed if one does not already exist
-    if (target_node == NULL) {
-      // set target to depot node if salt is low or no target roads left
-      if (current_salt < minimum_salt || target_roads_size == 0) {
-        target_node = depot_node;
-      }
+    // set target_node to depot if salt is low or no target roads left and no existing target_node
+    if ((current_salt < minimum_salt || target_roads_size == 0) && target_node == NULL) {
+      target_node = depot_node;
+    }
 
-      // check if current_node is not nearby prioritized roads then set target_node to nearest node next to target road
+    // set target_node to closest node near target road if not near one and no existing target_node
+    if (target_node == NULL) {
+      
+      // check if current_node is connected to a target road
       int nearby = 0;
       for (int i = 0; i < current_node->amountOfConnects; i++) {
-        if (current_node->connects[i]->prio == priority) {
+        road_t **match = bsearch(&current_node->connects[i], target_roads, target_roads_size, sizeof(target_roads[0]), compareRoads);
+        if (match != NULL) {
           nearby = 1;
           break;
         }
@@ -413,16 +417,16 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
     road_t *comp_road;
     node_t *comp_road_opposite_node;
     road_t* next_road;
-    double distance = 0.0;
+    double distance_diff = 0.0;
     for (int i = 0; i < current_node->amountOfConnects; i++) {
       comp_road = current_node->connects[i];
       comp_road_opposite_node = *opposite_node(nodes, nodes_size, *current_node, *comp_road);
       if (target_node != NULL)
-        distance = node_distance(*comp_road_opposite_node, *target_node);
+        distance_diff = node_distance(*current_node, *target_node) - node_distance(*comp_road_opposite_node, *target_node);
       
       comp_road->score = - (comp_road->prio - priority) * GREEDY_PRIO_SCORE_MULT
                          - comp_road->traversal_count * GREEDY_TRAVERSAL_SCORE_MULT
-                         - distance * GREEDY_DISTANCE_SCORE_MULT;
+                         + distance_diff * GREEDY_DISTANCE_SCORE_MULT;
       if (comp_road->score > best_score) {
         best_score = comp_road->score;
         next_road = comp_road;
@@ -433,7 +437,6 @@ road_t **basic_greedy(node_t *nodes[], u64 nodes_size, road_t *roads[], u64 road
     explored_roads[explored_roads_size++] = next_road;
     
     // move to next node
-    next_road->dijkstra = 0;
     next_road->traversal_count += 1;
     current_node = *opposite_node(nodes, nodes_size, *current_node, *next_road);
     if (current_node == target_node) target_node = NULL;
