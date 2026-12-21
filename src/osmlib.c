@@ -182,7 +182,7 @@ void setup(node_t *nodes[], u64 *nodes_size, road_t *roads[], u64 *roads_size, c
     }
   }
 
-  // split roads at every intersection
+  // split roads at every node
   split_roads(nodes, nodeindex, roads, &roadindex);
   
   // find and add length to each road
